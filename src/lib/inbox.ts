@@ -67,12 +67,14 @@ export function parseInbox(raw: string, expected?: ModuleImportScope): { blocks:
       if (fence) {
         const close = line.match(/^ {0,3}(`{3,}|~{3,})\s*$/);
         if (close && close[1][0] === fence.marker[0] && close[1].length >= fence.marker.length) {
-          if (fence.label === "json" || fence.label.startsWith("study-")) add(fence.lines.join("\n"), fence.label);
+          const body = fence.lines.join("\n");
+          if (fence.label === "json" || fence.label.startsWith("study-")
+            || (!fence.label && /^\s*[[{][\s\S]*"format"\s*:\s*"study-/.test(body))) add(body, fence.label);
           fence = null;
         } else fence.lines.push(line);
       } else {
-        const open = line.match(/^ {0,3}(`{3,}|~{3,})\s*([^\s]*)\s*$/);
-        if (open) fence = { marker: open[1], label: open[2], lines: [] };
+        const open = line.match(/^ {0,3}(`{3,}|~{3,})\s*([^\s`]*)[^`]*$/);
+        if (open) fence = { marker: open[1], label: open[2].toLowerCase(), lines: [] };
       }
     }
     if (fence && (fence.label.startsWith("study-") || /"format"\s*:\s*"study-/.test(fence.lines.join("\n"))))

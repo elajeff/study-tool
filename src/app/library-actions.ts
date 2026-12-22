@@ -41,7 +41,9 @@ export async function prepareProjectExport(_previous: { error: string } | null, 
     const manifest = prepareLibraryExport(collections, revisions, contexts, digests, learning);
     buildLibraryFiles(manifest, revisions);
     const { error } = await supabase.rpc("save_library_export", { p_manifest: manifest });
-    if (error) throw new Error(`Could not save the Library snapshot: ${error.message}`);
+    // The app always sends a well-formed manifest, so only the size limit can reject it as invalid.
+    if (error) throw new Error(error.message === "Invalid export manifest." ? "This snapshot is too large to save. Select fewer collections."
+      : `Could not save the Library snapshot: ${error.message}`);
     exportId = manifest.export_id;
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not prepare the Library snapshot. Try again." };

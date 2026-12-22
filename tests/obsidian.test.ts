@@ -78,7 +78,7 @@ test("ZIP preview finds a marked vault, preserves text, and skips unsafe or priv
   assert.deepEqual(result.files.map((file) => file.path), ["Lessons/Java/Methods.md", "Progress/report.md"]);
   assert.equal(result.files[0].body, "# Methods\r\n\r\nReturn π.");
   assert.equal(result.skipped, 6);
-  await assert.rejects(() => readMarkdownFiles([new File(["one"], "Topic.md"), new File(["two"], "topic.md")]), /Duplicate path/);
+  await assert.rejects(() => readMarkdownFiles([new File(["one"], "Topic.md"), new File(["two"], "Topic.md")]), /Duplicate path/);
 });
 
 test("a ZIP without vault metadata keeps ordinary folders and omits nested chat transcripts", async () => {

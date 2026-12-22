@@ -33,7 +33,9 @@ export async function readMarkdownFiles(selected: File[]) {
     const reference = prefix && chatBridgeReference(prefix);
     if (reference) chatReferences.push({ path, ...reference });
   });
-  if (!result.files.length && !chatReferences.length) throw new Error("No supported text files were found.");
+  const [unread] = result.problems;
+  if (!result.files.length && !chatReferences.length)
+    throw new Error(unread ? `${unread.path}: ${unread.reason}` : "No supported text files were found.");
   for (const file of result.files) {
     const reference = chatBridgeReference(file.body);
     if (reference) chatReferences.push({ path: file.path, ...reference });
@@ -41,7 +43,7 @@ export async function readMarkdownFiles(selected: File[]) {
   const reviewed = result.files.map(file => ({ ...file, ...inspectImportText(file.body) }));
   const blocked = reviewed.flatMap(file => file.blocked ? [{ path: file.path, message: file.blocked }] : []);
   const files = reviewed.filter(file => !file.blocked);
-  return { files, blocked, chatReferences, skipped: result.skipped.length };
+  return { files, blocked, chatReferences, problems: result.problems, skipped: result.skipped.length - result.problems.length };
 }
 
 export function previewImport(files: ImportFile[], state: VaultState[], bindings: Record<string, string> = {}): ImportPreview[] {

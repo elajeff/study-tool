@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
-import { cleanNotePath, titleFromPath } from "@/lib/notes";
+import { cleanNotePath, submittedNoteBody, titleFromPath } from "@/lib/notes";
 
 export async function createNote(formData: FormData): Promise<string> {
   const { supabase, user } = await requireAccount();
   const path = cleanNotePath(String(formData.get("path") ?? ""));
-  const body = String(formData.get("body") ?? "");
+  const body = submittedNoteBody(formData.get("body"));
   if (!path) return "Use a path ending in .md, such as Concepts/Arrays.md. Folders cannot be empty or start with a dot.";
   if (body.length > 500000) return "This note is longer than 500,000 characters.";
   const { error } = await supabase.from("notes").insert({
@@ -26,7 +26,7 @@ export async function createNote(formData: FormData): Promise<string> {
 export async function updateNote(formData: FormData): Promise<{ error: string } | { updatedAt: string }> {
   const { supabase, user } = await requireAccount();
   const id = String(formData.get("id") ?? "");
-  const body = String(formData.get("body") ?? "");
+  const body = submittedNoteBody(formData.get("body"), formData.get("crlf") === "true");
   if (!/^[a-f\d-]{36}$/i.test(id) || body.length > 500000) return { error: "Invalid note." };
   const { data, error } = await supabase.from("notes")
     .update({ body, updated_at: new Date().toISOString() })

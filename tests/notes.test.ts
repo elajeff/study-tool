@@ -10,6 +10,11 @@ test("note imports reject unsafe paths and non-Markdown files", () => {
   assert.equal(cleanNotePath("Secrets.txt"), null);
 });
 
+test("aliased wikilinks inside tables keep their target", () => {
+  const links = noteRelationships("# Prerequisites\n\n| Topic |\n| --- |\n| [[Arrays\\|arrays]] and [[Loops#For\\|loops]] |");
+  assert.deepEqual(links.map(link => [link.target, link.kind]), [["Arrays", "prerequisite"], ["Loops", "prerequisite"]]);
+});
+
 test("wikilinks resolve a note by its path", () => {
   const result = noteLinkResolver([{ path: "Concepts/Java.md" }])("Java");
   assert.equal(result.state === "resolved" && result.note.path, "Concepts/Java.md");

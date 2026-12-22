@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShieldCheck, ExternalLink, BookOpen } from "lucide-react";
 import { requireAccount } from "@/lib/auth";
 import { loadStudyProfile } from "@/lib/study";
-import { saveStudyProfile } from "@/app/actions";
+import { StudyProfileForm } from "@/components/StudyProfileForm";
 
 export default async function SettingsPage() {
   const { supabase, user } = await requireAccount();
@@ -12,17 +12,7 @@ export default async function SettingsPage() {
     <div className="settings-stack">
       <section className="panel">
         <h2>Learning goals</h2>
-        <form action={saveStudyProfile} className="stack">
-          <label htmlFor="experience">Starting knowledge</label>
-          <textarea id="experience" name="experience" className="input" rows={2} required maxLength={500} defaultValue={profile?.experience ?? ""} />
-          <label htmlFor="goals">Goals</label>
-          <textarea id="goals" name="goals" className="input" rows={3} required maxLength={2000} defaultValue={profile?.goals ?? ""} />
-          <label htmlFor="focus">Topics or projects to prioritize (optional)</label>
-          <input id="focus" name="focus" className="input" maxLength={500} defaultValue={profile?.focus ?? ""} />
-          <label htmlFor="hours">Hours available per week</label>
-          <input type="number" id="hours" name="hours" className="input" min={1} max={80} required defaultValue={profile?.hours_per_week ?? 5} />
-          <button type="submit" className="button button-dark">Save learning goals</button>
-        </form>
+        <StudyProfileForm profile={profile} />
       </section>
       <section className="panel"><h2>Account</h2><p><strong>Email:</strong> {user.email}</p><p className="muted small">Your imported notes and progress are private to your account through database row-level security.</p><SignOutForm /></section>
       <section className="panel"><h2>AI tutors</h2><div className="setting-row"><div><strong>ChatGPT Web</strong><p>Default. Lesson context is prepared for you to paste.</p></div><a href="https://chatgpt.com/" target="_blank" rel="noreferrer" className="button button-light">Open <ExternalLink size={15} /></a></div></section>

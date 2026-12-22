@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
 import { cleanNotePath, titleFromPath } from "@/lib/notes";
 
-export async function createNote(formData: FormData) {
+export async function createNote(formData: FormData): Promise<string> {
   const { supabase, user } = await requireAccount();
   const path = cleanNotePath(String(formData.get("path") ?? ""));
   const body = String(formData.get("body") ?? "");
-  if (!path || body.length > 500000) throw new Error("Invalid note path or size.");
+  if (!path) return "Use a path ending in .md, such as Concepts/Arrays.md. Folders cannot be empty or start with a dot.";
+  if (body.length > 500000) return "This note is longer than 500,000 characters.";
   const { error } = await supabase.from("notes").insert({
     user_id: user.id,
     path,
@@ -17,9 +18,9 @@ export async function createNote(formData: FormData) {
     body,
     updated_at: new Date().toISOString(),
   });
-  if (error) throw new Error(error.code === "23505" ? "A manual note already has that path." : "Could not save your note.");
+  if (error) return error.code === "23505" ? "A manual note already has that path." : "Could not save your note.";
   revalidatePath("/notes");
-  redirect("/notes");
+  return "";
 }
 
 export async function updateNote(formData: FormData): Promise<{ error: string } | { updatedAt: string }> {
@@ -60,7 +61,7 @@ export async function signOut(): Promise<string> {
   redirect("/");
 }
 
-export async function saveStudyProfile(formData: FormData) {
+export async function saveStudyProfile(_previous: string, formData: FormData): Promise<string> {
   const { supabase, user } = await requireAccount();
   const experience = String(formData.get("experience") ?? "").trim();
   const goals = String(formData.get("goals") ?? "").trim();
@@ -68,13 +69,13 @@ export async function saveStudyProfile(formData: FormData) {
   const hours = Number(formData.get("hours") ?? 5);
   if (!experience || experience.length > 500 || !goals || goals.length > 2000
     || focus.length > 500 || !Number.isInteger(hours) || hours < 1 || hours > 80) {
-    throw new Error("Please check your goals and experience details.");
+    return "Please check your goals and experience details.";
   }
   const { error } = await supabase.from("study_profiles").upsert({
     user_id: user.id, experience, goals, focus, hours_per_week: hours,
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id" });
-  if (error) throw new Error("Could not save your study preferences.");
+  if (error) return "Could not save your study preferences.";
   revalidatePath("/dashboard");
   revalidatePath("/curriculum");
   revalidatePath("/settings");

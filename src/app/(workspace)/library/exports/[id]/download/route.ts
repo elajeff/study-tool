@@ -19,7 +19,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     if (error instanceof LibraryFileSizeError) return new Response(error.message, { status: 413 });
     throw error;
   }
-  if (files.some(file => inspectImportText(file.text).blocked)) return new Response("Export blocked: known credential patterns found.", { status: 400 });
+  if (files.some(file => inspectImportText(file.text).blocked)) {
+    const saved = new Map(revisions.map(revision => [revision.id, revision.content]));
+    const items = manifest.items.filter(item => inspectImportText(saved.get(item.revision_id) ?? "").blocked)
+      .map(item => `\n${item.id} ${item.path}`).join("");
+    return new Response("Export blocked: known credential patterns found." + (items && ` Exclude these items in Library and prepare a new snapshot:${items}`), { status: 400 });
+  }
   if (files.length === 1) return new Response(files[0].text, { headers: { "Content-Type": "text/markdown; charset=utf-8",
     "Content-Disposition": 'attachment; filename="study-library.md"', "Cache-Control": "no-store" } });
   const zip = new JSZip();

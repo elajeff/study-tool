@@ -27,6 +27,13 @@ test("credential checks block private keys and known tokens and flag uncertain a
     assert.deepEqual(inspectRepositoryText(body), { blocked: null, review: null });
 });
 
+test("credential checks block the key formats of other common providers", () => {
+  // Built from parts so secret scanners do not flag the test file.
+  for (const [prefix, length] of [["AIza", 35], ["ASIA", 16], ["glpat-", 20], ["xoxb-", 24], ["sk_live_", 24], ["npm_", 36], ["sbp_", 40], ["sb_secret_", 24]] as const)
+    assert.ok(inspectRepositoryText(prefix + (prefix === "ASIA" ? "A" : "a").repeat(length)).blocked, prefix);
+  assert.equal(inspectRepositoryText("npm_config_registry and sk_test_" + "a".repeat(24)).blocked, null);
+});
+
 test("repository previews distinguish new, updated, unchanged, and conflicting paths without inferring renames", () => {
   const saved = { artifact_id: "file-a", path: "src/Main.java", revision_id: "revision-a", content_hash: "old" };
   for (const [path, hash, status] of [[saved.path, "old", "Unchanged"], [saved.path, "new", "Updated"], ["src/New.java", "old", "New"], ["src/main.java", "old", "Conflict"]])

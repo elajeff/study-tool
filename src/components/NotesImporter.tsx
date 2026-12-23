@@ -11,7 +11,7 @@ import { loadNotesForExport } from "@/lib/note-queries";
 import { keepReviewedChoices, previewImport, readMarkdownFiles, type NoteImportChoices, type Vault, type VaultState } from "@/lib/obsidian";
 
 type ImportedMarkdown = Awaited<ReturnType<typeof readMarkdownFiles>>;
-type Preview = Pick<ImportedMarkdown, "files" | "blocked"> & {
+type Preview = Pick<ImportedMarkdown, "files" | "blocked" | "problems"> & {
   savedNotes: VaultState[];
   bindings: Record<string, string>;
   choices: NoteImportChoices;
@@ -68,7 +68,7 @@ export function NotesImporter({ vaults: initialVaults }: { vaults: Vault[] }) {
       setMessage("Checking saved notes for changes and conflicts…");
       const savedNotes = parsed.files.length ? await loadState(parsed.files.map(file => file.path)) : [];
       const chatMatches = await matchChatReferences(createClient(), parsed.chatReferences);
-      setPreview({ files: parsed.files, blocked: parsed.blocked, savedNotes, bindings: {}, choices: {}, chatMatches });
+      setPreview({ files: parsed.files, blocked: parsed.blocked, problems: parsed.problems, savedNotes, bindings: {}, choices: {}, chatMatches });
       setMessage(`${parsed.files.length} ${parsed.files.length === 1 ? "file" : "files"} ready for preview.${parsed.skipped
         ? ` ${parsed.skipped} unsupported, generated, or oversized ${parsed.skipped === 1 ? "file" : "files"} skipped.` : ""}`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not preview files."); }
@@ -159,6 +159,9 @@ export function NotesImporter({ vaults: initialVaults }: { vaults: Vault[] }) {
     {message && <p role="status" className="import-message">{message}</p>}
     {!!preview?.blocked.length && <details open><summary>Notes blocked by credential checks ({preview.blocked.length})</summary>
       <ul>{preview.blocked.map(file => <li key={file.path}>{file.path}: {file.message}</li>)}</ul>
+    </details>}
+    {!!preview?.problems.length && <details open><summary>Notes that could not be read ({preview.problems.length})</summary>
+      <ul>{preview.problems.map(file => <li key={file.path}>{file.path}: {file.reason}</li>)}</ul>
     </details>}
     {!!preview?.chatMatches.length && <details><summary>Conversation references ({preview.chatMatches.length})</summary>
       <p>Provider URLs and IDs identify related saved chats. They do not prove equal text or branches. AI Chats files remain outside note imports; notes elsewhere are kept.</p>

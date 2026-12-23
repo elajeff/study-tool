@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { readImportFiles, type ImportFile } from "@/lib/import-files";
+import { readImportFiles, type ImportFile, type UnreadFile } from "@/lib/import-files";
 import { inspectRepositoryText, repositoryArchiveRoot, previewRepository, shouldImportRepositoryFile, type RepositoryFile } from "@/lib/repository-import";
 import { loadRepositoryFiles, loadRepositoryGitHubUrl } from "@/lib/source-queries";
 import type { RepositoryOrigin } from "@/lib/repository-origin";
@@ -16,6 +16,7 @@ type GitHubSnapshot = { url: string; commit: string };
 type Preview = {
   files: ReviewedFile[];
   skipped: string[];
+  problems: UnreadFile[];
   savedFiles: RepositoryFile[];
   destinationId: string;
   snapshot?: GitHubSnapshot;
@@ -79,7 +80,7 @@ export function RepositoryImporter({ repositories, sourceId }: { repositories: R
       const savedFiles = destinationId ? await loadRepositoryFiles(createClient(), destinationId) : [];
       const reviewed = parsed.files.map((file) => ({ ...file, ...inspectRepositoryText(file.body) }));
       const selected = new Set(reviewed.filter(file => !file.blocked && shouldImportRepositoryFile(file.path)).map(file => file.path));
-      setPreview({ files: reviewed, skipped: parsed.skipped, savedFiles, destinationId, snapshot, selected, bindings: {} });
+      setPreview({ files: reviewed, skipped: parsed.skipped, problems: parsed.problems, savedFiles, destinationId, snapshot, selected, bindings: {} });
       setMessage(`${reviewed.length} files ready for review. Nothing has been saved yet.`);
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not preview the repository."); }
     finally { setBusy(false); }
@@ -193,6 +194,9 @@ export function RepositoryImporter({ repositories, sourceId }: { repositories: R
     {message && <p role="status" className="import-message">{message}</p>}
     {preview && <div className="import-preview"><h3>Preview ({preview.files.length})</h3>
       <p>Review the selected files. Other text files start unselected and only fill space left in the preview. Possible credential values stay selected with a warning; private keys and known token patterns are blocked. This check can miss secrets. Missing files are kept. Confirm renames by selecting the saved file.</p>
+      {preview.problems.length > 0 && <details open><summary>Files that could not be read ({preview.problems.length})</summary>
+        <ul>{preview.problems.map((file, index) => <li key={index}><code>{file.path}</code>: {file.reason}</li>)}</ul>
+      </details>}
       {preview.skipped.length > 0 && <details><summary>Skipped files ({preview.skipped.length})</summary><ul>{preview.skipped.map((path, index) => <li key={index}><code>{path}</code></li>)}</ul></details>}
       {preview.files.map((file) => {
         const row = rowsByPath.get(file.path);

@@ -20,7 +20,7 @@ The preview compares incoming files with the current editable notes and the last
 
 Legacy migration snapshots have no trusted import baseline. If their current text differs from an incoming file, review both versions and choose which editable text to keep.
 
-Imports accept at most 2,000 notes, 500,000 UTF-8 bytes per file, a 20 MiB ZIP, and 35 MiB of JSON per batch. Oversized or excluded files are counted in the preview. Exporting a selected vault keeps its paths; exporting all notes uses separate folders by vault ID to prevent collisions. Manual notes can also be exported separately.
+Imports accept at most 2,000 notes, 500,000 UTF-8 bytes per file, a 20 MiB ZIP, and 35 MiB of JSON per batch. Oversized or excluded files are counted in the preview. Notes and repository files that are not valid UTF-8, contain null characters, or differ from another file only in capitals are skipped and listed with the reason. Exporting a selected vault keeps its paths; exporting all notes uses separate folders by vault ID to prevent collisions. Manual notes can also be exported separately.
 
 Import and export are manual. Nothing is written to the original vault, and there is no live sync or automatic ChatGPT conversation import.
 

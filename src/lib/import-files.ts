@@ -1,6 +1,7 @@
 import JSZip from "jszip";
 
 export type ImportFile = { path: string; body: string; hash: string };
+export type UnreadFile = { path: string; reason: string };
 
 function cleanSourcePath(raw: string): string | null {
   const path = raw.replaceAll("\\", "/");
@@ -48,8 +49,9 @@ export async function readImportFiles(selected: File[], include: (path: string) 
   inspectExcluded?: (path: string, readPrefix: (bytes: number) => Promise<string | null>) => Promise<void>) {
   const files: ImportFile[] = [];
   const skipped: string[] = [];
+  const problems: UnreadFile[] = [];
   let total = 0;
-  const paths = new Set<string>();
+  const paths = new Map<string, string>();
   const extraFiles: (() => Promise<void>)[] = [];
   type ReadFile = (prefixBytes?: number) => Promise<string | null>;
 
@@ -67,6 +69,11 @@ export async function readImportFiles(selected: File[], include: (path: string) 
     }
   }
 
+  function skipUnread(path: string, reason: string) {
+    skipped.push(path);
+    problems.push({ path, reason });
+  }
+
   async function add(path: string, bytes: number, read: ReadFile, optional: boolean) {
     if (optional && (files.length >= 2000 || paths.has(path.toLowerCase()))) { skipped.push(path); return; }
     if (bytes > 500000) { skipped.push(path); return; }
@@ -74,21 +81,24 @@ export async function readImportFiles(selected: File[], include: (path: string) 
     try { body = await read(); }
     catch (error) {
       if (!(error instanceof TypeError)) throw error;
-      if (optional) { skipped.push(path); return; }
-      throw new Error(`${path} is not valid UTF-8. Save it as UTF-8 and import it again.`);
+      if (optional) skipped.push(path);
+      else skipUnread(path, "Not valid UTF-8. Save it as UTF-8 to include it.");
+      return;
     }
     if (body === null) { skipped.push(path); return; }
     if (optional && /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(body)) { skipped.push(path); return; }
+    if (body.includes("\0")) { skipUnread(path, "Contains null characters, so it looks like a binary or UTF-16 file."); return; }
     const bodyBytes = new Blob([body]).size;
     if (total + bodyBytes > 35 * 1024 * 1024) {
       if (optional) { skipped.push(path); return; }
       throw new Error("The selected files exceed 35 MiB. Select fewer files.");
     }
     total += bodyBytes;
-    if (body.includes("\0")) throw new Error(`${path} contains unsupported binary text.`);
     if (bodyBytes > 500000) { skipped.push(path); return; }
-    if (paths.has(path.toLowerCase())) throw new Error(`Duplicate path: ${path}. Select files from one source.`);
-    paths.add(path.toLowerCase());
+    const twin = paths.get(path.toLowerCase());
+    if (twin === path) throw new Error(`Duplicate path: ${path}. Select files from one source.`);
+    if (twin) { skipUnread(path, `Differs from ${twin} only in capital letters.`); return; }
+    paths.set(path.toLowerCase(), path);
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body));
     const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
     files.push({ path, body, hash });
@@ -127,8 +137,9 @@ export async function readImportFiles(selected: File[], include: (path: string) 
     }
   }
   for (const extra of extraFiles) await extra();
-  if (!files.length && !inspectExcluded) throw new Error("No supported text files were found.");
-  return { files, skipped };
+  if (!files.length && !inspectExcluded)
+    throw new Error(problems.length ? `${problems[0].path}: ${problems[0].reason}` : "No supported text files were found.");
+  return { files, skipped, problems };
 }
 
 export function matchImportFiles<T extends { artifact_id: string; path: string | null }>(files: ImportFile[], state: T[], bindings: Record<string, string> = {}) {

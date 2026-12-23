@@ -22,6 +22,12 @@ export function titleFromPath(path: string) {
   return path.split("/").at(-1)!.replace(/\.md$/i, "").slice(0, 160);
 }
 
+// Forms submit textarea text with CRLF. Keep CRLF only for notes that already had it.
+export function submittedNoteBody(value: FormDataEntryValue | null, crlf = false) {
+  const body = String(value ?? "");
+  return crlf ? body : body.replace(/\r\n/g, "\n");
+}
+
 type NoteRelationship = { kind: "link" | "prerequisite" | "recommendation"; target: string; line: number };
 export type SourceAlias = { source_id: string; artifact_id: string; path: string; current_path: string | null; current_revision_id: string | null };
 

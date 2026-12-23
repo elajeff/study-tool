@@ -2,9 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import JSZip from "jszip";
 import { keepReviewedChoices, previewImport, readMarkdownFiles, type VaultState } from "../src/lib/obsidian.ts";
+import { submittedNoteBody } from "../src/lib/notes.ts";
 
 const current: VaultState = { artifact_id: "artifact-a", path: "Topic.md", revision_id: "revision-a",
   baseline_hash: "original", note_id: "note-a", note_hash: "original", note_body: "Current note" };
+
+test("saving a note keeps the line endings it already had", () => {
+  assert.equal(submittedNoteBody("# Topic\r\n\r\nText\r\n"), "# Topic\n\nText\n");
+  assert.equal(submittedNoteBody("# Topic\r\n", true), "# Topic\r\n");
+});
 
 test("loose and archived Markdown preserve the same leading UTF-8 marker", async () => {
   const body = "\uFEFF# Topic\n";

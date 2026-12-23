@@ -1,17 +1,12 @@
 "use client";
-import { startTransition, useActionState } from "react";
+import { useActionState } from "react";
 import { saveStudyProfile } from "@/app/actions";
 import type { StudyProfile } from "@/lib/curriculum";
+import { submitWithoutReset } from "@/lib/submit-form";
 
 export function StudyProfileForm({ profile }: { profile: StudyProfile | null }) {
   const [error, save, pending] = useActionState(saveStudyProfile, "");
-  // A form action would clear the fields even when the save is rejected.
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    startTransition(() => save(data));
-  }
-  return <form onSubmit={submit} className="stack">
+  return <form onSubmit={submitWithoutReset(save)} className="stack">
     <label htmlFor="experience">Starting knowledge</label>
     <textarea id="experience" name="experience" className="input" rows={2} required maxLength={500} defaultValue={profile?.experience ?? ""} />
     <label htmlFor="goals">Goals</label>

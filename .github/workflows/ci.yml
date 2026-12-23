@@ -38,6 +38,8 @@ jobs:
           supabase db start
       - name: Apply schema and run SQL tests
         run: |
+          # New Supabase projects do not grant API roles access to public tables.
+          psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -c 'alter default privileges in schema public revoke all on tables from anon, authenticated'
           for file in supabase/schema.sql supabase/[0-9][0-9][0-9]_*.sql supabase/tests/*.sql; do
             echo "Running $file"
             psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$file"

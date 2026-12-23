@@ -2,13 +2,14 @@
 
 import { useActionState } from "react";
 import { deleteCourse, renameCourse } from "@/app/course-actions";
+import { submitWithoutReset } from "@/lib/submit-form";
 
 export function ManageCourse({ courseId, name, fromDashboard }: { courseId: string; name: string; fromDashboard?: boolean }) {
   const [renameMessage, rename, renaming] = useActionState(renameCourse, "");
   const [deleteMessage, remove, removing] = useActionState(deleteCourse, "");
   return <details className="course-options">
     <summary>Manage course</summary>
-    <form className="stack" action={rename}>
+    <form className="stack" onSubmit={submitWithoutReset(rename)}>
       <input type="hidden" name="course" value={courseId} />
       <label htmlFor="course-name">Course name</label>
       <input className="input" id="course-name" name="name" key={name} defaultValue={name} maxLength={160} required />

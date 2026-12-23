@@ -2,10 +2,11 @@
 import { useActionState } from "react";
 import { prepareProjectExport } from "@/app/library-actions";
 import type { LibrarySource } from "@/lib/library-queries";
+import { submitWithoutReset } from "@/lib/submit-form";
 
 export function LibrarySnapshotForm({ sources }: { sources: LibrarySource[] }) {
   const [state, action, pending] = useActionState(prepareProjectExport, null);
-  return <form action={action}>
+  return <form onSubmit={submitWithoutReset(action)}>
     <fieldset disabled={pending}><legend>Include in snapshot</legend>
       {sources.map(source => <label key={source.id} style={{ display: "block" }}>
         <input type="checkbox" name="source" value={source.id} /> {source.short_code} · {source.name}

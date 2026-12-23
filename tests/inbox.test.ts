@@ -55,6 +55,12 @@ test("Inbox finds multiple supported fences and removes trailing commas without 
  assert.equal(parseInbox(JSON.stringify(course)).blocks[0].kind, "course");
 });
 
+test("course JSON imports from an unlabelled fence or a differently written JSON label", () => {
+ for (const label of ["", "JSON", "json title=course"])
+  assert.equal(parseInbox(`Here it is:\n\`\`\`${label}\n${JSON.stringify(course)}\n\`\`\``).blocks[0].kind, "course");
+ assert.throws(() => parseInbox("```\nclass Main {}\n```"), /No supported/);
+});
+
 test("truncated or mislabeled blocks cannot be silently skipped; nested code examples are not imports", () => {
  for (const text of [`\`\`\`study-course\n${JSON.stringify(course)}`, `\`\`\`study-course\n{\n\`\`\``, `\`\`\`study-digest\n${JSON.stringify(course)}\n\`\`\``])
   assert.throws(() => parseInbox(text), /closed|JSON|disagrees/);

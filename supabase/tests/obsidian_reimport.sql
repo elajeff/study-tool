@@ -133,6 +133,11 @@ begin
     assert false,'Nested chat archives must not become editable notes';
   exception when invalid_parameter_value then null;
   end;
+  begin
+    perform public.accept_obsidian_import(src,jsonb_build_array(pg_temp.preview_entry(src,'External.md','Text','replace') || '{"external_id":"chat-1"}'));
+    assert false,'Vault notes must not set an external ID';
+  exception when invalid_parameter_value then null;
+  end;
 end $$;
 
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000012',true);

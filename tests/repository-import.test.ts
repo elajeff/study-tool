@@ -36,27 +36,29 @@ test("repository previews distinguish new, updated, unchanged, and conflicting p
 
 test("repository preview can opt in to unfamiliar text without admitting binary files or secret paths", async () => {
   const zip = new JSZip();
-  zip.file("Model.cs", "class Model {}");
-  zip.file("App.swift", "struct App {}");
+  zip.file("Model.lua", "Model = {}");
+  zip.file("App.zig", "const App = struct {};");
   zip.file("artifact.bin", new Uint8Array([0, 1, 2]));
   zip.file(".env", "PASSWORD=example");
   zip.file("build/Generated.swift", "struct Generated {}");
   const result = await readImportFiles([new File([await zip.generateAsync({ type: "arraybuffer" })], "repository.zip")],
     path => shouldImportRepositoryFile(path, true));
-  assert.deepEqual(result.files.map(file => file.path), ["Model.cs", "App.swift"]);
-  assert.equal(shouldImportRepositoryFile("Model.cs"), false);
-  assert.equal(shouldImportRepositoryFile("Model.cs", true), "optional");
+  assert.deepEqual(result.files.map(file => file.path), ["Model.lua", "App.zig"]);
+  assert.equal(shouldImportRepositoryFile("Model.lua"), false);
+  assert.equal(shouldImportRepositoryFile("Model.lua", true), "optional");
+  for (const path of ["Model.cs", "index.php", "App.swift", "App.vue", "Card.svelte", "go.mod", "Gemfile"])
+    assert.equal(shouldImportRepositoryFile(path), true, path);
   const [file] = previewRepository([{ path: "constructor", hash: "name", body: "Example" }], []);
   assert.equal(file.status, "New");
 });
 
 test("other text files cannot crowd recognized files out of a full preview", async () => {
   const zip = new JSZip();
-  for (let i = 0; i < 2000; i++) zip.file(`extras/${i}.swift`, "struct Example {}");
+  for (let i = 0; i < 2000; i++) zip.file(`extras/${i}.lua`, "Example = {}");
   zip.file("README.md", "Keep this file.");
   const result = await readImportFiles([new File([await zip.generateAsync({ type: "arraybuffer" })], "repository.zip")],
     path => shouldImportRepositoryFile(path, true));
   assert.equal(result.files.length, 2000);
   assert.equal(result.files[0].path, "README.md");
-  assert.deepEqual(result.skipped, ["extras/1999.swift"]);
+  assert.deepEqual(result.skipped, ["extras/1999.lua"]);
 });

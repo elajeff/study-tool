@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FileText, ArrowUpRight } from "lucide-react";
 import { requireAccount } from "@/lib/auth";
 import { NotesImporter } from "@/components/NotesImporter";
-import { createNote } from "@/app/actions";
+import { NewNoteForm } from "@/components/NewNoteForm";
 import { loadNoteList } from "@/lib/note-queries";
 import type { Vault } from "@/lib/obsidian";
 
@@ -34,6 +34,6 @@ export default async function NotesPage({ searchParams }: { searchParams: Promis
         {hasNextPage && <Link href={{ pathname: "/notes", query: { search, page: page + 1 } }}>Next page</Link>}
       </nav>}
     </section>
-      <section className="panel new-note"><h2>New note</h2><p className="muted">Links such as <code>[[Arrays]]</code> are recognized.</p><form action={createNote} className="stack"><label htmlFor="path">File path</label><input className="input" required id="path" name="path" placeholder="Concepts/Arrays.md" maxLength={240} /><label htmlFor="body">Content</label><textarea className="input" id="body" name="body" rows={8} placeholder="# Arrays\n\nNotes and examples." /><button className="button button-dark" type="submit">Create note</button></form></section></div>
+      <section className="panel new-note"><h2>New note</h2><p className="muted">Links such as <code>[[Arrays]]</code> are recognized.</p><NewNoteForm /></section></div>
   </>;
 }

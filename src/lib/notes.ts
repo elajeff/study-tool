@@ -55,7 +55,8 @@ export function noteRelationships(markdown: string): NoteRelationship[] {
     // Inline code examples are not assertions that a connection exists.
     const text = line.replace(/(`+)[\s\S]*?\1/g, "");
     for (const match of text.matchAll(/(?<!!)\[\[([^\]\n]+)\]\]/g)) {
-      const target = match[1].split("|")[0].split("#")[0].trim();
+      // Tables escape the alias pipe: [[Note\|label]].
+      const target = match[1].split(/\\?\|/)[0].split("#")[0].trim();
       if (target) links.push({ kind: headings.at(-1)?.kind ?? "link", target, line: index + 1 });
     }
   }

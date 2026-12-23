@@ -109,6 +109,8 @@ export function parseConversationExport(raw: string | string[], provider: ChatPr
               const type = part && typeof part === "object" ? row(part).content_type : undefined;
               if (type === "image_asset_pointer") parts.push("[image not analyzed]");
               else if (type === "file") parts.push("[file not analyzed]");
+              else if (type === "audio_transcription" && typeof row(part).text === "string") parts.push(String(row(part).text));
+              else if (type === "audio_asset_pointer" || type === "real_time_user_audio_video_asset_pointer") parts.push("[audio not analyzed]");
               else { skip("unsupported_parts"); parts.push("[unsupported non-text part]"); }
             }
           }

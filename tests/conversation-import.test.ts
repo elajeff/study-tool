@@ -2,6 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseConversationExport } from "../src/lib/conversation-import.ts";
 
+test("ChatGPT voice messages keep their transcript", () => {
+  const chat = { id: "voice", title: "Voice", current_node: "said", mapping: { said: { parent: null, message: { author: { role: "user" },
+    content: { content_type: "multimodal_text", parts: [{ content_type: "audio_transcription", text: "What is a heap?" }, { content_type: "audio_asset_pointer" }] } } } } };
+  assert.equal(parseConversationExport(JSON.stringify([chat])).conversations[0].messages[0].text, "What is a heap?\n[audio not analyzed]");
+});
+
 test("malformed conversation shards identify the file that needs replacing", () => {
   assert.throws(() => parseConversationExport(["[]", "broken"], "chatgpt", ["first.json", "second.json"]), /second.json: invalid JSON/);
   assert.throws(() => parseConversationExport("{}", "claude", ["account.json"]), /account.json: select a conversations JSON array/);

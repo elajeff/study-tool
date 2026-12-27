@@ -54,4 +54,3 @@ begin
   end;
 end $$;
 rollback;
-\echo 'PASS: source path history, current revisions and RLS'

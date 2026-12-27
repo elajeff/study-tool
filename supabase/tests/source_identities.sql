@@ -192,4 +192,3 @@ begin
   end;
 end $$;
 rollback;
-\echo 'PASS: source identity, revisions, atomic failure, ownership, and anonymous access'

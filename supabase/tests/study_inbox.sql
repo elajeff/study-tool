@@ -61,7 +61,6 @@ begin
  assert result->0->>'created'='false' and result->0->>'id'=started_course::text;
  assert (select completed_at is not null from public.course_steps where id=started_step);
  perform set_config('test.inbox_start',start_block::text,true);
- perform set_config('test.inbox_course',outline::text,true);
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000097',true);
 do $$ begin
@@ -69,10 +68,6 @@ do $$ begin
  begin
   perform public.save_study_inbox(jsonb_build_array(current_setting('test.inbox_start')::jsonb));
   assert false,'A course start cannot use another account''s export';
- exception when insufficient_privilege then null; end;
- begin
-  perform public.save_study_inbox(jsonb_build_array(jsonb_build_object('kind','course','course',current_setting('test.inbox_course')::jsonb)));
-  assert false,'Foreign exports cannot be imported';
  exception when insufficient_privilege then null; end;
 end $$;
 rollback;

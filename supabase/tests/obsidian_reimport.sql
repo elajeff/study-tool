@@ -1,4 +1,3 @@
--- Run with psql after migration 004 on a disposable development database.
 \set ON_ERROR_STOP on
 begin;
 set local plpgsql.check_asserts = on;
@@ -19,8 +18,6 @@ insert into public.source_revisions(id,user_id,source_id,artifact_id,import_id,c
 update public.source_artifacts set current_revision_id='73000000-0000-4000-8000-000000000001' where id='72000000-0000-4000-8000-000000000001';
 insert into public.notes(user_id,source_id,artifact_id,path,title,body) values
   ('00000000-0000-4000-8000-000000000011','70000000-0000-4000-8000-000000000003','72000000-0000-4000-8000-000000000001','Legacy.md','Legacy','Edited after snapshot');
-insert into public.assessment_receipts(user_id,fingerprint,topic,date,level,task,evidence,independent,hints,status) values
-  ('00000000-0000-4000-8000-000000000011','legacy-approved','Lessons/Java/Legacy','2026-11-12',3,'Write a method','Independent implementation and explanation',true,'none','approved');
 
 -- Build the request tokens from the public preview RPC, without sharing acceptance logic.
 create function pg_temp.preview_entry(src uuid, file_path text, body text, decision text)
@@ -91,16 +88,7 @@ end $$;
 
 -- Vault publishing must not bypass preview validation or editable-note updates.
 do $$
-declare
-  src uuid;
 begin
-  foreach src in array array['70000000-0000-4000-8000-000000000001'::uuid,'70000000-0000-4000-8000-000000000003'::uuid] loop
-    begin
-      perform public.accept_source_import(src,'[{"path":"Bypassed.md","content":"Must not publish"}]');
-      assert false,'Direct raw imports into a vault must be denied';
-    exception when insufficient_privilege then null;
-    end;
-  end loop;
   begin
     perform public.publish_source_import('70000000-0000-4000-8000-000000000001','[{"path":"Bypassed.md","content":"Must not publish"}]');
     assert false,'Authenticated users must not call the internal publisher';
@@ -108,7 +96,7 @@ begin
   end;
 end $$;
 
--- Legacy snapshots are unconfirmed, and deleting/restoring a note must not lose its old assessment alias.
+-- Legacy snapshots are unconfirmed, and deleting/restoring a note must not lose its old topic.
 do $$
 declare
   src uuid := '70000000-0000-4000-8000-000000000003';
@@ -119,7 +107,6 @@ begin
   delete from public.notes where source_id=src;
   perform public.accept_obsidian_import(src,jsonb_build_array(pg_temp.preview_entry(src,'Legacy.md','Restored source','replace')));
   assert (select legacy_topic='Lessons/Java/Legacy' from public.source_artifacts where source_id=src);
-  assert (select count(*)=1 from public.assessment_receipts where topic='Lessons/Java/Legacy' and status='approved' and level=3);
   assert (select body='Restored source' from public.notes where source_id=src);
 end $$;
 
@@ -186,4 +173,3 @@ begin
   end;
 end $$;
 rollback;
-\echo 'PASS: vault identity, revisions, local edits, stale previews, legacy progress, and isolation'

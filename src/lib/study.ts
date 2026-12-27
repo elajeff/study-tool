@@ -1,4 +1,4 @@
-import { buildCurriculum, getLesson, noteTopicId, type StudyProfile } from "./curriculum";
+import { buildCurriculum, noteTopicId, type StudyProfile } from "./curriculum";
 import { loadNotes, loadNoteTopicReferences } from "./note-queries";
 import { loadSourceAliases } from "./source-queries";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -20,6 +20,6 @@ export async function loadNoteTopic(supabase: SupabaseClient, slug: string) {
   const reference = references.find(item => noteTopicId(item.topic) === slug);
   if (!reference) return null;
   const { lessons, tracks } = await loadNoteTopics(supabase, reference.sourceId);
-  const lesson = getLesson(lessons, slug);
+  const lesson = lessons.find(item => item.id === slug);
   return lesson ? { lesson, lessons, tracks } : null;
 }

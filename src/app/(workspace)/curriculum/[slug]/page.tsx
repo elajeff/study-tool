@@ -4,7 +4,6 @@ import { NoteMarkdown } from "@/components/NoteMarkdown";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { requireAccount } from "@/lib/auth";
 import { loadNoteTopic, loadStudyProfile } from "@/lib/study";
-import { getLesson } from "@/lib/curriculum";
 import { TutorHandoff } from "@/components/TutorHandoff";
 
 export default async function LessonPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -14,6 +13,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   if (!topic) notFound();
   const { lesson, lessons, tracks } = topic;
   const track = tracks.find((item) => item.id === lesson.track);
+  const titleOf = (id: string) => lessons.find(item => item.id === id)!.title;
+  const related = (id: string) => <li key={id}><Link href={`/curriculum/${id}`}>{titleOf(id)}</Link></li>;
 
   return <div className="lesson-page">
     <Link href="/curriculum" className="back-link"><ArrowLeft size={16} /> Back to note topics</Link>
@@ -28,7 +29,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
           <div className="markdown-body"><NoteMarkdown body={lesson.sourceBody} /></div>
         </section>
         {profile ? <TutorHandoff lesson={lesson} profile={profile}
-          prerequisiteNames={lesson.prerequisites.map((id) => getLesson(lessons, id)?.title ?? id)} />
+          prerequisiteNames={lesson.prerequisites.map(titleOf)} />
           : <section className="panel tutor-panel"><h2>Tutor</h2>
             <p>Add your learning goals to prepare a tutor request for this note.</p>
             <Link href="/settings" className="button button-light">Set learning goals</Link>
@@ -36,16 +37,8 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
       </article>
       <aside className="lesson-aside">
         <section className="panel prerequisites"><h3>Prerequisites</h3>
-          {lesson.prerequisites.length ? <ul>{lesson.prerequisites.map((id) => {
-            const related = getLesson(lessons, id);
-            return <li key={id}><Link href={`/curriculum/${id}`}>{related?.title ?? id}</Link></li>;
-          })}</ul> : <p>No linked prerequisites recorded.</p>}
-          {lesson.recommendations.length > 0 && <><h3>Useful background</h3><ul>
-            {lesson.recommendations.map((id) => {
-              const related = getLesson(lessons, id);
-              return <li key={id}><Link href={`/curriculum/${id}`}>{related?.title ?? id}</Link></li>;
-            })}
-          </ul></>}
+          {lesson.prerequisites.length ? <ul>{lesson.prerequisites.map(related)}</ul> : <p>No linked prerequisites recorded.</p>}
+          {lesson.recommendations.length > 0 && <><h3>Useful background</h3><ul>{lesson.recommendations.map(related)}</ul></>}
         </section>
       </aside>
     </div>

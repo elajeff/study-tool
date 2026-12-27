@@ -43,19 +43,11 @@ export function buildCurriculum(notes: SourceNote[], aliases: SourceAlias[] = []
   const issues: string[] = [];
   const paths = new Map<string, string>();
   const ids = new Map(notes.map(note => [note, note.topic ? noteTopicId(note.topic) : sourceId(note.path)]));
-  const scopes = new Map<string | null, SourceNote[]>();
+  const scopes = Map.groupBy(notes, note => note.source_id ?? null);
   const conflictingScopes = new Set<string | null>();
-  const aliasScopes = new Map<string, SourceAlias[]>();
-  for (const alias of aliases) {
-    const group = aliasScopes.get(alias.source_id) ?? [];
-    group.push(alias);
-    aliasScopes.set(alias.source_id, group);
-  }
+  const aliasScopes = Map.groupBy(aliases, alias => alias.source_id);
   for (const note of notes) {
     const scope = note.source_id ?? null;
-    const group = scopes.get(scope) ?? [];
-    group.push(note);
-    scopes.set(scope, group);
     const key = `${scope ?? ""}:${note.path.toLowerCase()}`;
     const previous = paths.get(key);
     if (previous) {
@@ -136,8 +128,4 @@ export function buildCurriculum(notes: SourceNote[], aliases: SourceAlias[] = []
   }
   for (const lesson of lessons) if (!visitOrder.has(lesson.id)) visit(lesson);
   return { tracks: [...tracks.values()], lessons: sorted, issues: [...new Set(issues)] };
-}
-
-export function getLesson(lessons: Lesson[], id: string) {
-  return lessons.find((lesson) => lesson.id === id);
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
+import { loadPages } from "@/lib/load-pages";
 import { RemoveLibraryCollection } from "@/components/RemoveLibraryCollection";
 
 export default async function RemoveCollectionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -10,23 +11,10 @@ export default async function RemoveCollectionPage({ params }: { params: Promise
   const { data: source, error } = await supabase.from("sources").select("name,short_code").eq("id", id).maybeSingle();
   if (error) throw new Error("Could not load this collection.");
   if (!source) notFound();
-  const exports: { id: string; created_at: string }[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await supabase.rpc("library_exports_using_source", { p_source_id: id })
-      .order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not check which snapshots use this collection.");
-    exports.push(...data);
-    if (data.length < 500) break;
-  }
-
-  const courses: { id: string; name: string }[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await supabase.rpc("library_courses_using_source", { p_source_id: id })
-      .order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not check which courses use this collection.");
-    courses.push(...data);
-    if (data.length < 500) break;
-  }
+  const exports = await loadPages<{ id: string; created_at: string }>((from, to) => supabase.rpc("library_exports_using_source", { p_source_id: id })
+    .order("id").range(from, to), "Could not check which snapshots use this collection.");
+  const courses = await loadPages<{ id: string; name: string }>((from, to) => supabase.rpc("library_courses_using_source", { p_source_id: id })
+    .order("id").range(from, to), "Could not check which courses use this collection.");
 
   return <>
     <Link className="back-link" href={`/library?source=${source.short_code}`}>Back to Library</Link>

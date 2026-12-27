@@ -6,6 +6,7 @@ import { useState } from "react";
 import JSZip from "jszip";
 import { Download, FileUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { loadPages } from "@/lib/load-pages";
 import { cleanNotePath } from "@/lib/notes";
 import { loadNotesForExport } from "@/lib/note-queries";
 import { keepReviewedChoices, previewImport, readMarkdownFiles, type NoteImportChoices, type Vault, type VaultState } from "@/lib/obsidian";
@@ -33,16 +34,10 @@ export function NotesImporter({ vaults: initialVaults }: { vaults: Vault[] }) {
   const unresolved = rows.some((row) => row.identityConflict || !(preview?.choices[row.file.path] || row.decision));
   const canImport = vaults.some((vault) => vault.id === sourceId);
 
-  async function loadState(paths: string[]) {
+  function loadState(paths: string[]) {
     const supabase = createClient();
-    const state: VaultState[] = [];
-    for (let offset = 0; ; offset += 500) {
-      const { data, error } = await supabase.rpc("vault_import_state", { p_source_id: sourceId, p_paths: paths })
-        .order("artifact_id").range(offset, offset + 499);
-      if (error) throw new Error("Could not compare the files with your saved notes. Try the preview again.");
-      state.push(...data as VaultState[]);
-      if (data.length < 500) return state;
-    }
+    return loadPages<VaultState>((from, to) => supabase.rpc("vault_import_state", { p_source_id: sourceId, p_paths: paths })
+      .order("artifact_id").range(from, to), "Could not compare the files with your saved notes. Try the preview again.");
   }
 
   async function createVault(event: React.FormEvent) {

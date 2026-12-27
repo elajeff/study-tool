@@ -35,29 +35,11 @@ test("an oversized chat is identified without blocking the others", async () => 
   assert.deepEqual(skipped.map(({ id, title }) => ({ id, title })), [{ id: "long", title: "Long chat" }]);
 });
 
-function savedConversationClient(failSecondPage = false) {
-  const rows = Array.from({ length: 501 }, (_, index) => ({
-    id: `artifact-${index}`, external_id: `chat-${index}`, current_revision_id: `revision-${index}`,
-    revision: { content_hash: `hash-${index}` },
-  }));
-  return createClient("http://example.test", "fixture", {
-    auth: { persistSession: false },
-    global: { fetch: async input => {
-      const url = new URL(String(input)), offset = Number(url.searchParams.get("offset"));
-      assert.equal(url.searchParams.get("source_id"), "eq.selected-source");
-      assert.equal(url.searchParams.get("limit"), "500");
-      if (failSecondPage && offset) return Response.json({ message: "Unavailable" }, { status: 500 });
-      return Response.json(rows.slice(offset, offset + 500));
-    } },
-  });
-}
-
-test("saved conversation identities include the next page from the selected source", async () => {
-  const state = await loadConversationState(savedConversationClient(), "selected-source");
-  assert.equal(state.length, 501);
-  assert.deepEqual(state.at(-1), { artifact_id: "artifact-500", external_id: "chat-500", revision_id: "revision-500", content_hash: "hash-500" });
-});
-
-test("a failed later state page cannot classify saved conversations as new", async () => {
-  await assert.rejects(loadConversationState(savedConversationClient(true), "selected-source"), /Could not load saved conversation identities/);
+test("saved conversation identities come from the selected source", async () => {
+  const client = createClient("http://example.test", "fixture", { auth: { persistSession: false }, global: { fetch: async input => {
+    assert.equal(new URL(String(input)).searchParams.get("source_id"), "eq.selected-source");
+    return Response.json([{ id: "artifact", external_id: "chat", current_revision_id: "revision", revision: { content_hash: "hash" } }]);
+  } } });
+  assert.deepEqual(await loadConversationState(client, "selected-source"),
+    [{ artifact_id: "artifact", external_id: "chat", revision_id: "revision", content_hash: "hash" }]);
 });

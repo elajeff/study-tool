@@ -19,7 +19,7 @@ export function cleanNotePath(raw: string): string | null {
 }
 
 export function titleFromPath(path: string) {
-  return path.split("/").at(-1)!.replace(/\.md$/i, "").slice(0, 160);
+  return Array.from(path.split("/").at(-1)!.replace(/\.md$/i, "")).slice(0, 160).join("");
 }
 
 // Forms submit textarea text with CRLF. Keep CRLF only for notes that already had it.

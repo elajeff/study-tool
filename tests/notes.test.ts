@@ -1,13 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readMarkdownFiles } from "../src/lib/obsidian.ts";
-import { cleanNotePath, noteRelationships, noteLinkResolver, type SourceAlias } from "../src/lib/notes.ts";
+import { cleanNotePath, noteRelationships, noteLinkResolver, titleFromPath, type SourceAlias } from "../src/lib/notes.ts";
 
 test("note imports reject unsafe paths and non-Markdown files", () => {
   assert.equal(cleanNotePath("../notes.md"), null);
   assert.equal(cleanNotePath(".obsidian/config.md"), null);
   assert.equal(cleanNotePath("Concepts/Arrays.md"), "Concepts/Arrays.md");
   assert.equal(cleanNotePath("Secrets.txt"), null);
+});
+
+test("a shortened note title doesn't cut an emoji in half", () => {
+  assert.equal(titleFromPath(`${"a".repeat(159)}😀b.md`), "a".repeat(159) + "😀");
 });
 
 test("aliased wikilinks inside tables keep their target", () => {

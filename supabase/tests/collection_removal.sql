@@ -60,4 +60,29 @@ begin
   assert not exists(select 1 from public.library_exports);
   assert not exists(select 1 from public.courses);
 end $$;
+
+-- A summary saved from a shared snapshot stays with the collection that is kept.
+insert into public.sources(id,user_id,kind,name) values
+  ('26000000-0000-4000-8000-000000000003',auth.uid(),'repository','Remove this too');
+select public.accept_source_import(id,
+  '[{"path":"test.md","content":"Synthetic import","artifact_id":null,"expected_path":null,"expected_revision_id":null}]')
+  from public.sources;
+do $$
+declare removed_id constant uuid := '26000000-0000-4000-8000-000000000003';
+  snapshot_id constant text := 'X'||repeat('b',64);
+  snapshot jsonb;
+begin
+  select jsonb_build_object('format','study-export/3','export_id',snapshot_id,'maps','[]'::jsonb,
+    'sources',(select jsonb_agg(jsonb_build_object('id',id,'short_code',short_code,'kind',kind,'name',name)) from public.sources),
+    'items',jsonb_agg(jsonb_build_object('id',s.short_code||'/'||a.short_code,'source_id',s.id,'artifact_id',a.id,'revision_id',r.id,'path',a.path,'content_hash',r.content_hash)))
+  into snapshot from public.sources s join public.source_artifacts a on a.source_id=s.id
+    join public.source_revisions r on r.id=a.current_revision_id;
+  perform public.save_library_export(snapshot);
+  perform public.save_library_digest(snapshot_id,
+    (select jsonb_agg(jsonb_build_object('id',item->>'id','summary','A summary.')) from jsonb_array_elements(snapshot->'items') item));
+  assert (select count(*)=2 from public.source_digests);
+  perform public.remove_library_source(removed_id, array[snapshot_id], array[]::uuid[]);
+  assert not exists(select 1 from public.library_exports);
+  assert (select array_agg(source_id)=array['26000000-0000-4000-8000-000000000002'::uuid] from public.source_digests);
+end $$;
 rollback;

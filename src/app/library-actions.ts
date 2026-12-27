@@ -2,11 +2,10 @@
 import { redirect } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
 import { loadLibrarySources, loadLibraryArtifacts, loadLatestRepositoryItems, selectLibraryArtifacts } from "@/lib/library-queries";
-import { loadExportManifest, loadExportRevisions, loadRepositoryOrigins } from "@/lib/export-queries";
+import { loadExportRevisions, loadRepositoryOrigins } from "@/lib/export-queries";
 import { loadConversationContexts } from "@/lib/conversation-queries";
 import { prepareLibraryExport } from "@/lib/library-pack";
 import { buildLibraryFiles } from "@/lib/library-files";
-import { parseDigest } from "@/lib/library-digest";
 import { revalidatePath } from "next/cache";
 import { loadLibraryDigests } from "@/lib/digest-queries";
 import { loadLearningSnapshot } from "@/lib/learning-snapshot";
@@ -72,17 +71,4 @@ export async function removeLibraryCollection(_previous: string, form: FormData)
   if (error) return "Could not remove this collection.";
   revalidatePath("/library");
   redirect("/library");
-}
-
-export async function importLibraryDigest(_previous: { error?: string; saved?: number } | null, form: FormData): Promise<{ error?: string; saved?: number }> {
-  const { supabase } = await requireAccount();
-  const manifest = await loadExportManifest(supabase, String(form.get("export_id") ?? ""));
-  if (!manifest) return { error: "Library snapshot not found in your account." };
-  let digest;
-  try { digest = parseDigest(String(form.get("digest") ?? ""), manifest); }
-  catch (error) { return { error: error instanceof Error ? error.message : "Invalid digest JSON." }; }
-  const { data, error } = await supabase.rpc("save_library_digest", { p_export_id: manifest.export_id, p_items: digest.items });
-  if (error) return { error: "Could not save the source summaries. Try again." };
-  revalidatePath("/library");
-  return { saved: data as number };
 }

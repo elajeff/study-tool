@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
 import { loadExportManifest } from "@/lib/export-queries";
-import { DigestImporter } from "@/components/DigestImporter";
 import { CourseLessonCard } from "@/components/CourseLessonCard";
 import { librarySuggestionsPrompt } from "@/lib/library-suggestions";
 import { libraryDigestPrompt } from "@/lib/library-digest";
@@ -33,9 +32,8 @@ export default async function ExportPage({ params }: { params: Promise<{ id: str
         <CourseLessonCard text={librarySuggestionsPrompt(manifest.export_id)} />
       </details>
       <details><summary>Source summaries (optional)</summary>
-        <p>Ask ChatGPT for one-line descriptions to help you browse the Library. Paste the summaries it returns below.</p>
+        <p>Ask ChatGPT for one-line descriptions to help you browse the Library. Import its response through <Link href="/inbox">Inbox</Link>.</p>
         <CourseLessonCard label="Copy summary request" text={libraryDigestPrompt(manifest.export_id)} />
-        <DigestImporter exportId={manifest.export_id} />
       </details>
     </section>
     <section className="panel"><p>Saved reference: <code>{manifest.export_id}</code></p>

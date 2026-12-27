@@ -35,13 +35,7 @@ function pages(prefix: string, heading: string, entries: MapEntry[]): LibraryMap
 }
 
 export function buildLibraryMaps(source: LibrarySource, artifacts: LibraryArtifact[], summaries = new Map<string, string>(), repositoryCommit?: string | null): LibraryMap[] {
-  const folders = new Map<string, LibraryArtifact[]>();
-  for (const artifact of artifacts) {
-    const path = artifact.path ?? "";
-    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
-    if (!folders.has(folder)) folders.set(folder, []);
-    folders.get(folder)!.push(artifact);
-  }
+  const folders = Map.groupBy(artifacts, ({ path }) => path?.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "");
   const details: LibraryMap[] = [];
   const directoryEntries: MapEntry[] = [];
   for (const [index, [folder, files]] of [...folders].sort(([a], [b]) => a.localeCompare(b)).entries()) {

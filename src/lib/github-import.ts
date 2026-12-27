@@ -34,7 +34,7 @@ export function parseGitHubRepository(raw: string) {
   try { url = new URL(raw); } catch { throw new Error("Enter a public GitHub repository URL."); }
   const match = url.pathname.match(/^\/([a-z0-9-]{1,100})\/([a-z0-9_.-]{1,100})\/?$/i);
   if (url.protocol !== "https:" || url.hostname !== "github.com" || url.port || url.username || url.password || url.search || url.hash
-    || !match || [".", ".."].includes(match[2])) throw new Error("Use https://github.com/owner/repository without a file path or query.");
+    || !match) throw new Error("Use https://github.com/owner/repository without a file path or query.");
   const repository = match[2].replace(/\.git$/, "");
   if (!repository || [".", ".."].includes(repository)) throw new Error("Enter a repository name.");
   return { owner: match[1], repository, url: `https://github.com/${match[1]}/${repository}` };

@@ -60,7 +60,7 @@ export function nextCourseLesson<T extends CourseProgressStep>(course: Course, s
 export function validateModule(value: Record<string, unknown>, courseId: string, course: Course, moduleId: string, manifest: ExportManifest): ModulePlan {
   if (JSON.stringify(value).length > 100000) throw new Error("Module text exceeds 100,000 characters.");
   if (value.format !== "study-module/1" || value.course_id !== courseId || value.export_id !== course.export_id
-    || course.export_id !== manifest.export_id || value.module !== moduleId || !course.modules.some(module => module.id === moduleId))
+    || value.module !== moduleId || !course.modules.some(module => module.id === moduleId))
     throw new Error("Module, course or export identity does not match this outline.");
   return { format: "study-module/1", course_id: courseId, export_id: course.export_id, module: moduleId,
     steps: validateModuleSteps(value.steps, moduleId, manifest) };

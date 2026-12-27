@@ -20,9 +20,6 @@ export type ExportManifest = {
 export type ExportRevision = { id: string; artifact_id: string; content: string; content_hash: string; import_id?: string; repository_origin?: RepositoryOrigin | null };
 
 export function prepareLibraryExport(collections: { source: LibrarySource; artifacts: LibraryArtifact[]; repositoryCommit?: string | null }[], revisions: ExportRevision[], contexts: Map<string, ConversationContext>, candidates: LibraryDigest[] = [], learning?: LearningSnapshot): ExportManifest {
-  if (!collections.length || new Set(collections.map(({ source }) => source.id)).size !== collections.length
-    || new Set(collections.map(({ source }) => source.short_code)).size !== collections.length)
-    throw new Error("Select distinct Library sources with unique codes.");
   const ordered = [...collections].sort((a, b) => a.source.short_code.localeCompare(b.source.short_code, undefined, { numeric: true }));
   const byId = new Map(revisions.map(revision => [revision.id, revision]));
   const items = ordered.flatMap(({ source, artifacts }) => artifacts.map(artifact => {

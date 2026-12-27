@@ -28,7 +28,7 @@ export function buildLibraryCard(collections: { source: LibrarySource; artifacts
   }
   const progress = learning ? ["LEARNING SNAPSHOT — saved course titles. Course ownership does not establish ability.",
     `${learning.count} saved courses.`,
-    ...learning.courses.slice(0, 5).map(item => JSON.stringify(Array.from(item).slice(0, 100).join(""))),
+    ...learning.courses.map(item => JSON.stringify(Array.from(item).slice(0, 100).join(""))),
     ...(learning.count > 5 ? ["Only five recent courses shown."] : [])]
     : ["LEARNING SNAPSHOT — not included. Imported material and studied flags do not establish mastery."];
   let card = "";

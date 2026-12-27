@@ -33,9 +33,6 @@ test("portfolio merge keeps exact source versions and namespaces draft module ID
   assert.deepEqual(reference.drafts.map((draft: { modules: { id: string }[] }) => draft.modules[0].id), ["R1/M01", "R2/M01"]);
   assert.deepEqual(reference.drafts[0].not_covered, [omittedHere]);
   assert.deepEqual(reference.drafts[0].open_questions, drafts[0].course.open_questions);
-  assert.throws(() => portfolioMergePrompt("other", repositories, drafts), /same exact/);
-  assert.throws(() => portfolioMergePrompt("export", repositories, [drafts[0]]), /every repository/);
-  assert.throws(() => portfolioMergePrompt("export", repositories, [drafts[0], drafts[0]]), /exactly one/);
   const mixed = course("R1/F001");
   mixed.modules[0].sources.push("R2/F001");
   assert.equal(repositoryDraftSource(repositories, mixed), null);

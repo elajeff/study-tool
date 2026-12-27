@@ -12,10 +12,10 @@ export default async function CurriculumPage() {
     {!lessons.length && !issues.length ? <section className="panel"><h2>No study topics</h2><p>Import an Obsidian vault ZIP or Markdown files.</p><Link href="/notes" className="button button-dark">Open notes</Link></section>
       : <div className="curriculum-sections">{tracks.map((track, index) => {
         const own = lessons.filter((lesson) => lesson.track === track.id);
-        return <section className="panel track-section" id={track.id} key={track.id}>
+        return <section className="panel track-section" key={track.id}>
           <div className="track-header"><span className="track-number">{String(index + 1).padStart(2, "0")}</span>
             <div><h2>{track.title}</h2><p>{track.description}</p></div><span className="count-pill">{own.length}</span></div>
-          <div className="lesson-rows">{own.map((lesson, i) =>
+          <div>{own.map((lesson, i) =>
             <Link href={`/curriculum/${lesson.id}`} key={lesson.id} className="lesson-row">
               <span className="lesson-index">{String(i + 1).padStart(2, "0")}</span>
               <div><strong>{lesson.title}</strong><small>{lesson.sourceName} · {lesson.summary}</small></div>

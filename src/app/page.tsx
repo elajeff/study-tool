@@ -16,10 +16,10 @@ export default async function HomePage() {
       <div className="hero">
         <h1>Study Tool</h1>
         <p>Use your notes, conversations and repositories to build a course in ChatGPT and track your progress in Study Tool.</p>
-        <div className="hero-actions"><Link id="landing-primary-action" className="button button-dark button-large" href={href}>{label} <ArrowRight size={18} /></Link><Link className="button button-light button-large" href="/demo">Try the demo</Link></div>
+        <div className="hero-actions"><Link id="landing-primary-action" className="button button-dark" href={href}>{label} <ArrowRight size={18} /></Link><Link className="button button-light" href="/demo">Try the demo</Link></div>
         <div className="hero-foot"><CheckCircle2 size={16} /> No AI API key required.</div>
       </div>
-      <section className="feature-section" id="how">
+      <section className="feature-section">
         <div><h2>Features</h2></div>
         <div className="feature-grid">
           {[

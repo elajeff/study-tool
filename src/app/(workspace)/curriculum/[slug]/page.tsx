@@ -15,7 +15,7 @@ export default async function LessonPage({ params }: { params: Promise<{ slug: s
   const { lesson, lessons, tracks } = topic;
   const track = tracks.find((item) => item.id === lesson.track);
 
-  return <div className="lesson-page">
+  return <div>
     <Link href="/curriculum" className="back-link"><ArrowLeft size={16} /> Back to note topics</Link>
     <div className="page-heading"><span className="eyebrow">{track?.title}</span>
       <h1>{lesson.title}</h1><p>{lesson.summary}</p><small>Source: {lesson.sourceName} · {lesson.sourcePath}</small>

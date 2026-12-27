@@ -5,7 +5,7 @@ import { loadCourse, loadCourseProgress, UnreadableCourseError } from "@/lib/cou
 import { courseOverview } from "@/lib/course-overview";
 import { coursePositionToResume, courseStudyHref } from "@/lib/course-position";
 import { useWeeklyStudyHours } from "@/app/pace-actions";
-import { parseStudyPace } from "@/lib/study-pace";
+import { parseStudyPace, roundHours } from "@/lib/study-pace";
 import { StudyPaceForm } from "@/components/StudyPaceForm";
 import { ManageCourse } from "@/components/ManageCourse";
 import { RememberCourse } from "@/components/RememberCourse";
@@ -78,9 +78,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <div className="stat"><span>Modules needing lesson plans</span><strong>{overview.unplannedModules}</strong></div>
     </div>
     <section className="panel"><h2>Estimated time remaining</h2>
-      <p><strong>{Math.ceil(overview.remainingHours * 10) / 10} hours</strong>{overview.calendarDays !== null ? ` · about ${overview.calendarDays} calendar days at ${hoursPerWeek} hours/week` : " · Set weekly hours to estimate days."}</p>
+      <p><strong>{Math.ceil(overview.remainingHours * 10) / 10} hours</strong>{hoursPerWeek ? ` · about ${overview.calendarDays} calendar days at ${roundHours(hoursPerWeek)} hours/week` : " · Set weekly hours to estimate days."}</p>
       <p>Based on {overview.remainingLessons} remaining lessons at {minutesPerLesson} minutes each. Unplanned modules use the outline&apos;s lesson-count estimates.</p>
-      {pace && <p>About {Math.ceil(overview.remainingHours / pace.hoursPerDay)} study days at {pace.hoursPerDay} hours per day, {pace.daysPerWeek} days per week.</p>}
+      {pace && <p>About {Math.ceil(overview.remainingHours / pace.hoursPerDay)} study days at {roundHours(pace.hoursPerDay)} hours per day, {pace.daysPerWeek} days per week.</p>}
       <StudyPaceForm pace={pace ?? { hoursPerDay: (profile.data?.hours_per_week ?? 5) / 5, daysPerWeek: 5, minutesPerLesson }} />
       {pace ? <form action={useWeeklyStudyHours}>
         <button className="button button-light">Use weekly hours from Settings</button>

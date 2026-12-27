@@ -104,7 +104,7 @@ Use **Choose file** in Inbox or on a module without a plan to choose a downloade
 
 ## Source summaries
 
-To add descriptions for Library items, open **Source summaries (optional)** on a saved snapshot. Copy the summary request into your ChatGPT Project, then paste the returned JSON into the same panel. Saved summaries appear beside Library items while the revision, path and conversation context match. Study Tool uses them as navigation aids in future snapshots.
+To add descriptions for Library items, open **Source summaries (optional)** on a saved snapshot. Copy the summary request into your ChatGPT Project, then choose the returned file in **Inbox** or paste the response there. Saved summaries appear beside Library items while the revision, path and conversation context match. Study Tool uses them as navigation aids in future snapshots.
 
 New snapshots include matching summaries in their navigation maps. The snapshot records the exact summary versions; later corrections do not change an existing download. Full source text remains included. Summaries help ChatGPT choose items to inspect but do not prove their contents are correct.
 

@@ -2,7 +2,6 @@ import type { LibraryArtifact } from "./library-queries.ts";
 import type { ExportManifest } from "./library-pack.ts";
 import type { ConversationContext } from "./conversation-context.ts";
 import { inspectImportText } from "./import-privacy.ts";
-import { parseInbox } from "./inbox.ts";
 
 type DigestContext = ConversationContext["metadata"];
 export type LibraryDigest = { id: string; revision_id: string; path: string; context: DigestContext; summary: string };
@@ -19,13 +18,6 @@ If you cannot find the Library or open any items, say so instead of inventing su
 function digestContextKey(context: DigestContext): string {
   return JSON.stringify(context === null ? null : [context.created_at, context.updated_at, context.visible_messages,
     context.redactions, Object.entries(context.excluded).sort(([a], [b]) => a.localeCompare(b))]);
-}
-
-export function parseDigest(raw: string, manifest: ExportManifest): DigestBlock {
-  if (new TextEncoder().encode(raw).length > 200000) throw new Error("Digest text exceeds 200,000 UTF-8 bytes.");
-  const { blocks } = parseInbox(raw);
-  if (blocks.length !== 1 || blocks[0].kind !== "digest") throw new Error("Import one complete source summary at a time.");
-  return validateDigest(blocks[0].value, manifest);
 }
 
 export function validateDigest(value: unknown, manifest: ExportManifest): DigestBlock {

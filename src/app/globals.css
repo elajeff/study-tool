@@ -150,6 +150,7 @@ textarea.input { resize: vertical; }
 .page-heading h1 { font-size: 29px; line-height: 1.2; letter-spacing: -.7px; font-weight: 650; margin: 0 0 8px; }
 .page-heading p { color: var(--muted); margin: 0; max-width: 700px; font-size: 13px; }
 .page-heading small { display: block; color: var(--muted); margin-top: 8px; }
+.course-study .page-heading h1 { font-size: 20px; line-height: 1.4; letter-spacing: -.3px; }
 .panel, .stat { min-width: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 22px; }
 .panel h2 { font-size: 16px; letter-spacing: -.15px; font-weight: 600; margin: 0 0 14px; }
 .panel h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }

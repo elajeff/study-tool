@@ -94,7 +94,6 @@ export async function readImportFiles(selected: File[], include: (path: string) 
       throw new Error("The selected files exceed 35 MiB. Select fewer files.");
     }
     total += bodyBytes;
-    if (bodyBytes > 500000) { skipped.push(path); return; }
     const twin = paths.get(path.toLowerCase());
     if (twin === path) throw new Error(`Duplicate path: ${path}. Select files from one source.`);
     if (twin) { skipUnread(path, `Differs from ${twin} only in capital letters.`); return; }

@@ -131,7 +131,6 @@ export function RepositoryImporter({ repositories, sourceId }: { repositories: R
     const { destinationId, snapshot, skipped, files, selected } = preview;
     setBusy(true); setMessage("");
     try {
-      if (!rows.length || rows.some((row) => row.identityConflict)) throw new Error("Select files and resolve conflicts before importing.");
       const entries = rows.map((row) => ({ artifact_id: row.previous?.artifact_id ?? null, path: row.file.path, content: row.file.body,
         expected_path: row.previous?.path ?? null, expected_revision_id: row.previous?.revision_id ?? null }));
       if (new Blob([JSON.stringify(entries)]).size > 35 * 1024 * 1024) throw new Error("The import exceeds 35 MiB of JSON. Select fewer files.");

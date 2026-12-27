@@ -68,7 +68,6 @@ function claudeNodes(record: Row, excluded: Record<string, number>): { id: strin
 
 export function parseConversationExport(raw: string | string[], provider: ChatProvider = "chatgpt", fileNames: string[] = []) {
   const inputs = typeof raw === "string" ? [raw] : raw;
-  if (inputs.reduce((size, input) => size + input.length, 0) > 100 * 1024 * 1024) throw new ConversationFormatError("Select export shards smaller than 100 MiB combined.");
   const records = inputs.flatMap((input, index) => {
     const name = fileNames[index] ?? `Export part ${index + 1}`;
     let parsed: unknown;
@@ -140,7 +139,7 @@ export function parseConversationExport(raw: string | string[], provider: ChatPr
         const boundary = i + 1 < messages.length && messages[i + 1].role === "user";
         if (boundary && messages[i].end - start >= 20000) { pages.push({ start, end: messages[i].end }); start = messages[i].end; }
       }
-      if (start < text.length) pages.push({ start, end: text.length });
+      pages.push({ start, end: text.length });
       const created_at = sourceTime(provider === "chatgpt" ? record.create_time : record.created_at);
       const updated_at = sourceTime(provider === "chatgpt" ? record.update_time : record.updated_at);
       const counts = Object.entries(excluded).sort(([a], [b]) => a.localeCompare(b));

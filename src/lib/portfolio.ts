@@ -16,14 +16,9 @@ Keep this draft scoped to ${source.short_code}. Other repositories will receive 
 }
 
 export function portfolioMergePrompt(exportId: string, repositories: LibrarySource[], drafts: RepositoryDraft[]): string {
-  if (repositories.length < 2) throw new Error("Select a Library export containing at least two repositories.");
   const repositoryCodes = new Set(repositories.map(source => source.short_code));
-  const used = new Set<string>();
   const reference = drafts.map(draft => {
-    if (draft.course.export_id !== exportId) throw new Error("All drafts must use the same exact Library export.");
-    const code = repositoryDraftSource(repositories, draft.course);
-    if (!code || used.has(code)) throw new Error("Choose exactly one single-repository draft for each repository.");
-    used.add(code);
+    const code = repositoryDraftSource(repositories, draft.course)!;
     return { course_id: draft.id, repository: code, title: draft.course.title,
       goal: draft.course.goal, target: draft.course.target, assumed_level: draft.course.assumed_level,
       not_covered: draft.course.not_covered.filter(item => {
@@ -35,7 +30,6 @@ export function portfolioMergePrompt(exportId: string, repositories: LibrarySour
         ...module, id: `${code}/${module.id}`, needs: module.needs.map(id => `${code}/${id}`),
       })) };
   });
-  if (used.size !== repositories.length) throw new Error("Import and select one draft for every repository in this export.");
   const data = JSON.stringify({ export_id: exportId, repositories: repositories.map(source => ({ id: source.short_code, name: source.name })), drafts: reference }, null, 2);
   if (data.length > 200000) throw new Error("These drafts exceed the merge-card limit. Use a smaller repository collection.");
   return `Use the ChatGPT Project containing Study Library export ${exportId}. Merge these saved capability drafts into one complete learning journey, from foundations to independently rebuilding every repository.

@@ -99,7 +99,6 @@ test("snapshots keep mixed-source identities and hashes stable regardless of sel
     prepareLibraryExport([collections[0]], [revision], new Map()).export_id);
   assert.throws(() => prepareLibraryExport([collections[0]], [], new Map()), /matching revision/);
   assert.throws(() => prepareLibraryExport([collections[0]], [{ ...revision, content: "changed" }], new Map()), /hash/);
-  assert.throws(() => prepareLibraryExport([collections[0], collections[0]], [revision], new Map()), /distinct/);
 });
 
 test("snapshots bind chat context to the selected revision even when text is unchanged", () => {

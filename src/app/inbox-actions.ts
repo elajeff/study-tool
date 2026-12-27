@@ -12,7 +12,6 @@ export async function importInbox(_previous: { error?: string; results?: InboxRe
   const sourceName = file instanceof File ? file.name : "Pasted response";
   let parsed, prepared;
   try {
-    if (file instanceof File && file.size > 1024 * 1024) throw new Error("Import at most 1 MiB of response text.");
     const courseId = String(form.get("course_id") ?? ""), moduleId = String(form.get("module") ?? "");
     const moduleIds = form.getAll("batch_module").map(String);
     if (moduleIds.length && (!courseId || moduleId || moduleIds.length < 2 || moduleIds.length > 5 || new Set(moduleIds).size !== moduleIds.length))

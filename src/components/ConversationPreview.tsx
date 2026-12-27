@@ -21,7 +21,6 @@ export function ConversationPreview({ sources, sourceId }: { sources: LibrarySou
   const entries = prepared?.entries ?? [];
   const entriesById = new Set(entries.map(entry => entry.external_id));
   async function preview() {
-    if (!canImport || !files.length) return;
     setBusy(true); setError(""); setSaved(false); setPrepared(null); setResult(null); setSelected(0); setPage(0);
     try {
       if (files.reduce((size, file) => size + file.size, 0) > 100 * 1024 * 1024) throw new Error("Select JSON shards smaller than 100 MiB combined.");
@@ -50,7 +49,6 @@ export function ConversationPreview({ sources, sourceId }: { sources: LibrarySou
     setBusy(true); setError("");
     try {
       const batch = entries.filter(entry => included.has(entry.external_id));
-      if (!batch.length || source?.kind !== provider) throw new Error("Select conversations to save in this collection.");
       if (batch.length > 2000 || new Blob([JSON.stringify(batch)]).size > 35 * 1024 * 1024)
         throw new Error("Select fewer conversations. Each save allows up to 2,000 conversations and 35 MiB of cleaned JSON.");
       const { error } = await createClient().rpc("accept_conversation_import", { p_source_id: sourceId,

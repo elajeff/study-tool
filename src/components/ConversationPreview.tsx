@@ -89,7 +89,7 @@ export function ConversationPreview({ sources, sourceId }: { sources: LibrarySou
       <p>Choosing and reviewing files does not save them. Use the save bar after the review to add them to your Library.</p>
       {!!files.length && <p>Selected: {files.map(file => file.name).join(", ")}</p>}
       {busy && <p role="status">Working. Keep this page open until the result appears.</p>}
-      {error && !prepared && <p role="alert">{error}</p>}
+      {error && !entries.length && <p role="alert">{error}</p>}
       {saved && <p role="status">Conversations saved. <Link href="/library">Open Library</Link></p>}
     </section>
     {result && <section className="panel conversation-review"><h2>2. Review conversations</h2>

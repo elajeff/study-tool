@@ -222,6 +222,7 @@ textarea.input { resize: vertical; }
 .import-preview { margin-top: 20px; }
 .import-row { display: grid; gap: 8px; border-top: 1px solid var(--border); padding: 14px 0; overflow-wrap: anywhere; }
 .import-row > span { color: var(--muted); font-size: 12px; }
+.import-row > .text-link { justify-self: start; }
 .import-row .file-choice { display: flex; align-items: start; gap: 8px; }
 .repository-files a { min-width: 0; overflow-wrap: anywhere; }
 .library-source { overflow-wrap: anywhere; }

@@ -9,8 +9,8 @@ export const MAP_CHARACTER_LIMIT = 4000;
 
 // Labels are navigation, not source text. The item view retains the full path and body.
 function label(text: string) {
-  const quoted = JSON.stringify(text);
-  return quoted.length > 260 ? quoted.slice(0, 259) + "… [label shortened]" : quoted;
+  const quoted = Array.from(JSON.stringify(text));
+  return quoted.length > 260 ? quoted.slice(0, 259).join("") + "… [label shortened]" : quoted.join("");
 }
 
 function pages(prefix: string, heading: string, entries: MapEntry[]): LibraryMap[] {

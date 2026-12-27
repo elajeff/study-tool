@@ -36,6 +36,11 @@ test('large directories and many folders stay bounded, reachable and complete', 
   assert.ok(maps[0].text.length < MAP_CHARACTER_LIMIT);
 });
 
+test("a shortened label doesn't cut an emoji in half", () => {
+  const map = buildLibraryMaps(source, [file(1, 'a'.repeat(257) + '😀' + 'b'.repeat(20))]).at(-1)!;
+  assert.ok(map.text.includes('a😀… [label shortened]'));
+});
+
 test('maps keep artifact identity across edits, renames and additions without altering source metadata', () => {
   const original = file(8, 'old/name.py');
   const renamed = { ...original, path: 'new/name.py', current_revision_id: 'revision-new' };

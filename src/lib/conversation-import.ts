@@ -1,8 +1,8 @@
 import { redactConversationText } from "./import-privacy.ts";
 
 export type ChatProvider = "chatgpt" | "claude";
-// UTF-16 offsets address the rendered message block, including its role label.
 type SourceTime = string | number | null;
+// UTF-16 offsets address the rendered message block, including its role label.
 export type ConversationMessage = { id: string; role: "user" | "assistant"; text: string; start: number; end: number; created_at: SourceTime };
 export type ImportedConversation = { id: string; provider: ChatProvider; title: string; text: string; messages: ConversationMessage[];
   created_at: SourceTime; updated_at: SourceTime; excluded: Record<string, number>; redactions: number; pages: { start: number; end: number }[] };

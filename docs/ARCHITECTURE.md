@@ -9,7 +9,7 @@ Study Tool is a Next.js application backed by Supabase. Each account owns its im
 - `lesson_progress` retains legacy v0.1 self-ratings. Current course completion is stored on `course_steps.completed_at`.
 - `assessment_receipts` retains legacy records. Migration 028 disables imports and authenticated writes for new or revised receipts. The app no longer reads the table for learning progress.
 
-The curriculum is computed from editable notes. Existing topic keys are retained in the artifact's read-only `legacy_topic`; new imported topics use `source/<artifact UUID>` and manual notes use `note/<note UUID>`. Lesson routes derive from these stable keys, so content updates and reconciled renames do not reset approved progress. Prerequisites and wikilinks resolve within one vault. Ambiguous names require a full path; unresolved prerequisites are reported and are not recommended as ready.
+The curriculum is computed from editable notes. Existing topic keys are retained in the artifact's read-only `legacy_topic`; new imported topics use `source/<artifact UUID>` and manual notes use `note/<note UUID>`. Lesson routes derive from these stable keys, so a topic keeps its address through content updates and reconciled renames. Prerequisites and wikilinks resolve within one vault. Ambiguous names require a full path; unresolved prerequisites are reported.
 
 ## Source records
 
@@ -54,11 +54,11 @@ CI starts a disposable Supabase database, applies the schema and numbered migrat
 
 ## Explicit connections and provenance
 
-`noteRelationships` is shared by wikilinks, curriculum prerequisites/recommendations, and the note connection list. It classifies named prerequisite/background sections, ignores fenced/inline code and attachment embeds, and returns the target, kind, heading, and one-based source line. Ordinary links never become prerequisites. The app uses explicit links.
+`noteRelationships` is shared by wikilinks, curriculum prerequisites/recommendations, and the note connection list. It classifies named prerequisite/background sections, ignores fenced/inline code and attachment embeds, and returns the target, kind, and one-based source line. Ordinary links never become prerequisites. The app uses explicit links.
 
 Relationships are calculated from the selected text, not cached in another table. Saved text is identified by source, artifact, and immutable revision UUIDs. Citations open that revision and its original import path at the recorded line. Current editable text is labelled separately if it differs; legacy collection snapshots are not presented as recovered originals. Changed imports use the artifact's current revision; historical revisions remain readable.
 
-Migration `005` adds only `source_path_aliases`, a read-only security-invoker view over current artifacts and accepted import paths. Existing table RLS applies to the caller. Same-vault resolution uses artifact IDs across those paths, preserving links through confirmed renames. If a path is reused by another artifact, both identities remain candidates: the reference is ambiguous rather than silently reassigned. A target without an editable topic cannot satisfy a curriculum prerequisite. Assessment keys and calculations are unchanged.
+Migration `005` adds only `source_path_aliases`, a read-only security-invoker view over current artifacts and accepted import paths. Existing table RLS applies to the caller. Same-vault resolution uses artifact IDs across those paths, preserving links through confirmed renames. If a path is reused by another artifact, both identities remain candidates: the reference is ambiguous rather than silently reassigned. A target without an editable topic cannot satisfy a curriculum prerequisite.
 
 ## Repository imports
 
@@ -92,7 +92,7 @@ Imported content is treated as data, not instructions. The Obsidian reader skips
 
 ## Known limits
 
-There is no live Obsidian sync, supported ChatGPT Web automation or automated grading. Evidence is reviewed by the account owner. Structure and source accounting do not prove curriculum completeness or correct teaching. ChatGPT's upload allowance and retrieval behavior depend on the user's account and service; the app cannot guarantee access to every uploaded item. Supabase stores account data under the deployment's configuration and policies; this is not a local-only application.
+There is no live Obsidian sync, supported ChatGPT Web automation or automated grading. Structure and source accounting do not prove curriculum completeness or correct teaching. ChatGPT's upload allowance and retrieval behavior depend on the user's account and service; the app cannot guarantee access to every uploaded item. Supabase stores account data under the deployment's configuration and policies; this is not a local-only application.
 
 ## Hosted signup
 

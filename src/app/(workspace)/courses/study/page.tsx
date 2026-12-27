@@ -36,8 +36,8 @@ export default async function StudyLessonPage({ searchParams }: { searchParams: 
     <RememberCourse userId={user.id} courseId={id} moduleIndex={course.course.modules.indexOf(selected)} stepId={step.row_id} />
     <Link className="back-link" href={roadmap}><ArrowLeft size={16} /> Back to roadmap</Link>
     <div className="page-heading">
-      <p className="course-name">{course.name} · {selected.title}</p>
-      <h1 className="course-name">{step.goal}</h1>
+      <p>{course.name} · {selected.title}</p>
+      <h1>{step.goal}</h1>
       <p>{step.id} · Lesson {step.position} of {moduleSteps.length}</p>
     </div>
     <section className="panel">

@@ -48,6 +48,11 @@ test("source conflicts and cycles are reported", () => {
   assert.ok(flagged.every(lesson => lesson.prerequisiteWarning!.includes("circular")));
 });
 
+test("a missing link used twice on one line is reported once", () => {
+  const { issues } = buildCurriculum([{ path: "A.md", title: "A", body: "## Prerequisites\n[[Gone]] or [[Gone]]" }]);
+  assert.equal(issues.length, 1);
+});
+
 test("same paths in separate vaults keep separate topics and prerequisites; renames keep the same topic ID", () => {
   const notes = ["vault-a", "vault-b"].flatMap((source_id) => [
     { path: "Basics.md", title: "Basics", body: "# Basics", source_id, source_name: source_id, topic: `source/${source_id}-basics` },

@@ -32,7 +32,8 @@ export function noteTopicId(topic: string): string {
 }
 
 function summary(body: string) {
-  const paragraphs = body.replace(/^# [^\n]+\n/, "").split(/\n\s*\n/);
+  const text = body.replace(/^---\r?\n(?:[\s\S]*?\r?\n)??---(?:\r?\n|$)/, "");
+  const paragraphs = text.replace(/^# [^\n]+\n/, "").split(/\n\s*\n/);
   const paragraph = paragraphs.find((part) => part.trim() && !part.trim().startsWith("#"));
   return paragraph?.trim().replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_match, path, label) => label || path).slice(0, 350)
     ?? "Open the source note.";

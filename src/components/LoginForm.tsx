@@ -16,6 +16,8 @@ export function LoginForm() {
         email: email.trim(),
         options: { emailRedirectTo: `${window.location.origin}/auth/confirm` },
       });
+      // Supabase returns a failed request as an error with status 0.
+      if (error?.status === 0) throw error;
       if (!error) setSent(true);
       else if (error.status === 429) setError("Too many sign-in requests. Wait a moment before trying again.");
       else if (error.code === "email_address_not_authorized") setError("Sign-in email delivery is limited to the Study Tool team for now.");

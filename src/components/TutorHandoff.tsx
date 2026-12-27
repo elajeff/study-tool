@@ -16,10 +16,12 @@ function tutorPrompt(lesson: Lesson, profile: StudyProfile, prerequisites: strin
 
 const modeKey = "study-tool-tutor-mode";
 const modeChangeEvent = "study-tool-tutor-mode-change";
+// Holds the choice when the browser blocks preference storage.
+let unsavedMode: Mode = "web";
 
 function readMode(): Mode {
-  const saved = window.localStorage.getItem(modeKey);
-  return saved === "codex" ? "codex" : "web";
+  try { return localStorage.getItem(modeKey) === "codex" ? "codex" : "web"; }
+  catch { return unsavedMode; }
 }
 
 function subscribeMode(onChange: () => void) {
@@ -37,7 +39,10 @@ export function TutorHandoff({ lesson, profile, prerequisiteNames }: { lesson: L
   const mode = useSyncExternalStore(subscribeMode, readMode, serverMode);
   const [copied, setCopied] = useState(false);
   const [failure, setFailure] = useState(false);
-  function choose(next: Mode) { window.localStorage.setItem(modeKey, next); window.dispatchEvent(new Event(modeChangeEvent)); setCopied(false); }
+  function choose(next: Mode) {
+    try { localStorage.setItem(modeKey, next); } catch { unsavedMode = next; }
+    window.dispatchEvent(new Event(modeChangeEvent)); setCopied(false);
+  }
   const context = tutorPrompt(lesson, profile, prerequisiteNames, mode);
   const { blocked, review } = inspectImportText(context);
   async function copyContext() {

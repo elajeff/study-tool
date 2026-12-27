@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPages } from "./load-pages.ts";
 import type { Note } from "./notes.ts";
 
 export async function loadNoteList(supabase: SupabaseClient, search: string, page: number) {
@@ -40,29 +41,17 @@ export function loadNotesForExport(supabase: SupabaseClient, sourceId?: string |
   return readNotes<Pick<Note, "path" | "body" | "source_id">>(supabase, "path,body,source_id", sourceId);
 }
 
-async function readNotes<Row>(supabase: SupabaseClient, columns: string, sourceId: string | null | undefined) {
-  const notes: Row[] = [];
-  for (let offset = 0; ; offset += 500) {
+function readNotes<Row>(supabase: SupabaseClient, columns: string, sourceId: string | null | undefined) {
+  return loadPages((from, to) => {
     let query = supabase.from("notes").select(columns);
     if (sourceId === null) query = query.is("source_id", null);
     else if (sourceId !== undefined) query = query.eq("source_id", sourceId);
-    const { data, error } = await query.order("id").range(offset, offset + 499).returns<Row[]>();
-    if (error) throw new Error("Could not load your saved notes.");
-    notes.push(...data);
-    if (data.length < 500) return notes;
-  }
+    return query.order("id").range(from, to).returns<Row[]>();
+  }, "Could not load your saved notes.");
 }
 
 export type NoteLinkTarget = Pick<Note, "id" | "path" | "artifact_id">;
 
-export async function loadNoteLinkTargets(supabase: SupabaseClient, sourceId: string | null): Promise<NoteLinkTarget[]> {
-  const targets: NoteLinkTarget[] = [];
-  for (let offset = 0; ; offset += 500) {
-    let query = supabase.from("notes").select("id,path,artifact_id");
-    query = sourceId === null ? query.is("source_id", null) : query.eq("source_id", sourceId);
-    const { data, error } = await query.order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load note links.");
-    targets.push(...data);
-    if (data.length < 500) return targets;
-  }
+export function loadNoteLinkTargets(supabase: SupabaseClient, sourceId: string | null) {
+  return readNotes<NoteLinkTarget>(supabase, "id,path,artifact_id", sourceId);
 }

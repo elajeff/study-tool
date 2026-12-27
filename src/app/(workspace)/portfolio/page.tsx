@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAccount } from "@/lib/auth";
+import { loadPages } from "@/lib/load-pages";
 import { loadExportManifest } from "@/lib/export-queries";
 import { repositoryDraftPrompt, repositoryDraftSource, type RepositoryDraft } from "@/lib/portfolio";
 import { parseCourse } from "@/lib/course";
@@ -17,17 +18,15 @@ export default async function PortfolioPage({ searchParams }: { searchParams: Pr
   const repositories = manifest?.sources.filter(source => source.kind === "repository") ?? [];
   const drafts: RepositoryDraft[] = [];
   let unreadable = 0;
-  if (manifest && repositories.length >= 2) for (let offset = 0; ; offset += 500) {
-    const { data, error } = await supabase.from("courses").select("id,raw_block").eq("export_id", manifest.export_id)
-      .order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load repository courses.");
-    for (const row of data) {
+  if (manifest && repositories.length >= 2) {
+    const rows = await loadPages((from, to) => supabase.from("courses").select("id,raw_block").eq("export_id", manifest.export_id)
+      .order("created_at", { ascending: false }).order("id").range(from, to), "Could not load repository courses.");
+    for (const row of rows) {
       let course;
       try { course = parseCourse(row.raw_block, manifest).course; }
       catch { unreadable++; continue; }
       if (repositoryDraftSource(repositories, course)) drafts.push({ id: row.id, course });
     }
-    if (data.length < 500) break;
   }
   return <>
     <div className="page-heading"><h1>Portfolio</h1><p>Prepare a separate course draft for each repository in a saved Library snapshot.</p></div>

@@ -1,18 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPages } from "./load-pages.ts";
 import type { ImportedConversation } from "./conversation-import.ts";
 
 type ConversationState = { artifact_id: string; external_id: string | null; revision_id: string | null; content_hash: string | null };
 export async function loadConversationState(client: SupabaseClient, sourceId: string): Promise<ConversationState[]> {
-  const state: ConversationState[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await client.from("source_artifacts")
-      .select("id,external_id,current_revision_id,revision:source_revisions!artifact_current_revision_fk(content_hash)")
-      .eq("source_id", sourceId).order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load saved conversation identities.");
-    for (const item of data) state.push({ artifact_id: item.id, external_id: item.external_id,
-      revision_id: item.current_revision_id, content_hash: (item.revision as unknown as { content_hash: string } | null)?.content_hash ?? null });
-    if (data.length < 500) return state;
-  }
+  const rows = await loadPages((from, to) => client.from("source_artifacts")
+    .select("id,external_id,current_revision_id,revision:source_revisions!artifact_current_revision_fk(content_hash)")
+    .eq("source_id", sourceId).order("id").range(from, to), "Could not load saved conversation identities.");
+  return rows.map(item => ({ artifact_id: item.id, external_id: item.external_id,
+    revision_id: item.current_revision_id, content_hash: (item.revision as unknown as { content_hash: string } | null)?.content_hash ?? null }));
 }
 
 export async function prepareConversationEntries(conversations: ImportedConversation[], state: ConversationState[]) {

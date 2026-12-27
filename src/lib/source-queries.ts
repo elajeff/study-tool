@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPages } from "./load-pages.ts";
 import type { SourceAlias } from "./notes.ts";
 import type { RepositoryFile } from "./repository-import.ts";
 
@@ -11,31 +12,22 @@ export async function loadRepositoryGitHubUrl(supabase: SupabaseClient, sourceId
 }
 
 export async function loadRepositoryFiles(supabase: SupabaseClient, sourceId: string): Promise<RepositoryFile[]> {
-  const files: RepositoryFile[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await supabase.from("source_artifacts")
-      .select("id,path,current_revision_id,revision:source_revisions!artifact_current_revision_fk(content_hash)")
-      .eq("source_id", sourceId).order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load repository files.");
-    for (const row of data) {
-      const revision = row.revision as unknown as { content_hash: string } | null;
-      files.push({ artifact_id: row.id, path: row.path, revision_id: row.current_revision_id, content_hash: revision?.content_hash ?? null });
-    }
-    if (data.length < 500) return files;
-  }
+  const rows = await loadPages((from, to) => supabase.from("source_artifacts")
+    .select("id,path,current_revision_id,revision:source_revisions!artifact_current_revision_fk(content_hash)")
+    .eq("source_id", sourceId).order("id").range(from, to), "Could not load repository files.");
+  return rows.map(row => {
+    const revision = row.revision as unknown as { content_hash: string } | null;
+    return { artifact_id: row.id, path: row.path, revision_id: row.current_revision_id, content_hash: revision?.content_hash ?? null };
+  });
 }
 
 export async function loadSourceAliases(supabase: SupabaseClient, sourceId?: string | null): Promise<SourceAlias[]> {
   if (sourceId === null) return [];
-  const aliases: SourceAlias[] = [];
-  for (let offset = 0; ; offset += 500) {
+  return loadPages((from, to) => {
     let query = supabase.from("source_path_aliases").select("source_id,artifact_id,path,current_path,current_revision_id");
     if (sourceId !== undefined) query = query.eq("source_id", sourceId);
-    const { data, error } = await query.order("source_id").order("artifact_id").order("path").range(offset, offset + 499);
-    if (error) throw new Error("Could not load source references. Check that migration 005 was applied.");
-    aliases.push(...data as SourceAlias[]);
-    if (data.length < 500) return aliases;
-  }
+    return query.order("source_id").order("artifact_id").order("path").range(from, to);
+  }, "Could not load source references. Check that migration 005 was applied.");
 }
 
 export type SourceRevision = {

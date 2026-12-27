@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPages } from "./load-pages.ts";
 import { parseCourse, type CourseProgressStep, type SavedCourseStep } from "./course.ts";
 
 export class UnreadableCourseError extends Error {}
@@ -29,14 +30,9 @@ export function loadCourseProgress(client: SupabaseClient, courseId: string) {
 }
 
 async function loadSteps<T>(client: SupabaseClient, courseId: string, columns: string) {
-  const steps: (T & { module_key: string })[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await client.from("course_steps")
-      .select(`${columns},module:course_modules!inner(key)`)
-      .eq("module.course_id", courseId).order("id").range(offset, offset + 499)
-      .returns<(T & { module: { key: string } })[]>();
-    if (error) throw new Error("Could not load saved lesson steps.");
-    steps.push(...data.map(({ module, ...step }) => ({ ...step as T, module_key: module.key })));
-    if (data.length < 500) return steps;
-  }
+  const rows = await loadPages((from, to) => client.from("course_steps")
+    .select(`${columns},module:course_modules!inner(key)`)
+    .eq("module.course_id", courseId).order("id").range(from, to)
+    .returns<(T & { module: { key: string } })[]>(), "Could not load saved lesson steps.");
+  return rows.map(({ module, ...step }) => ({ ...step as T, module_key: module.key }));
 }

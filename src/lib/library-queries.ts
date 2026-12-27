@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadPages } from "./load-pages.ts";
 
 export type LibrarySource = { id: string; name: string; kind: string; short_code: string };
 export type LibraryArtifact = {
@@ -7,27 +8,15 @@ export type LibraryArtifact = {
   exclude_from_library?: boolean;
 };
 
-export async function loadLibrarySources(client: SupabaseClient): Promise<LibrarySource[]> {
-  const sources: LibrarySource[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await client.from("sources")
-      .select("id,name,kind,short_code").order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load imported sources.");
-    sources.push(...data);
-    if (data.length < 500) return sources;
-  }
+export function loadLibrarySources(client: SupabaseClient): Promise<LibrarySource[]> {
+  return loadPages((from, to) => client.from("sources")
+    .select("id,name,kind,short_code").order("id").range(from, to), "Could not load imported sources.");
 }
 
-export async function loadLibraryArtifacts(client: SupabaseClient, sourceId: string): Promise<LibraryArtifact[]> {
-  const artifacts: LibraryArtifact[] = [];
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await client.from("source_artifacts")
-      .select("id,short_code,path,external_id,current_revision_id,exclude_from_library").eq("source_id", sourceId)
-      .order("id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load saved source items.");
-    artifacts.push(...data);
-    if (data.length < 500) return artifacts;
-  }
+export function loadLibraryArtifacts(client: SupabaseClient, sourceId: string): Promise<LibraryArtifact[]> {
+  return loadPages((from, to) => client.from("source_artifacts")
+    .select("id,short_code,path,external_id,current_revision_id,exclude_from_library").eq("source_id", sourceId)
+    .order("id").range(from, to), "Could not load saved source items.");
 }
 
 export async function loadLatestRepositoryItems(client: SupabaseClient, sourceId: string) {
@@ -36,14 +25,10 @@ export async function loadLatestRepositoryItems(client: SupabaseClient, sourceId
   if (error) throw new Error("Could not load the latest repository import.");
   if (!run) return null;
 
-  const items = new Map<string, { revision_id: string; path: string }>();
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await client.from("source_import_items").select("artifact_id,revision_id,path")
-      .eq("import_id", run.id).order("artifact_id").range(offset, offset + 499);
-    if (error) throw new Error("Could not load files from the latest repository import.");
-    for (const { artifact_id, revision_id, path } of data) items.set(artifact_id, { revision_id, path });
-    if (data.length < 500) return { items, commit: typeof run.commit === "string" ? run.commit : null };
-  }
+  const rows = await loadPages((from, to) => client.from("source_import_items").select("artifact_id,revision_id,path")
+    .eq("import_id", run.id).order("artifact_id").range(from, to), "Could not load files from the latest repository import.");
+  const items = new Map<string, { revision_id: string; path: string }>(rows.map(({ artifact_id, revision_id, path }) => [artifact_id, { revision_id, path }]));
+  return { items, commit: typeof run.commit === "string" ? run.commit : null };
 }
 
 export function selectLibraryArtifacts(artifacts: LibraryArtifact[], latest: ReadonlyMap<string, { revision_id: string; path: string }> | null) {

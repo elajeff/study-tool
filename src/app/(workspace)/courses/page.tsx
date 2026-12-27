@@ -90,7 +90,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         <progress className="course-progress" aria-label="Planned lessons completed" value={completed} max={allSteps.length || 1} />
         {unplanned > 0 && <p>{unplanned} {unplanned === 1 ? "module needs" : "modules need"} a lesson plan.</p>}
       </div>
-      {unplanned > 1 && <BatchModulePlanner chatUrl={result.chatUrl} key={`${query.id}:${unplanned}`} courseId={query.id} course={result.course} plannedIds={plannedIds} />}
+      <BatchModulePlanner chatUrl={result.chatUrl} key={`batch-${query.id}`} courseId={query.id} course={result.course} plannedIds={plannedIds} />
       <CourseModules key={query.id} courseId={query.id} course={result.course} steps={allSteps} selectedModule={selected?.id ?? resume?.module.id} nextModule={next?.module.id} nextStep={next?.step?.row_id} />
       {!!(exclusions.length || questions.length || result.unassigned.length) && <details className="course-disclosure">
         <summary>Course coverage and open questions</summary>

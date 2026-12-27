@@ -253,6 +253,7 @@ textarea.input { resize: vertical; }
 .import-save { position: sticky; bottom: 16px; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; padding: 22px; margin: 24px 0 0; border: 1px solid var(--accent-border); border-radius: 10px; background: var(--surface); box-shadow: 0 4px 18px #00000012; }
 .import-save h2, .import-save h3 { margin: 0 0 8px; font-size: 16px; }
 .import-save p { margin: 0; color: var(--muted); font-size: 13px; }
+.import-save fieldset ul { max-height: 16rem; overflow: auto; }
 @media (max-width: 600px) {
   .conversation-controls { grid-template-columns: minmax(0, 1fr); }
   .import-save { position: static; padding: 18px; }

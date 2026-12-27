@@ -41,7 +41,7 @@ For deployment, configure the production site URL and redirect URL in Supabase, 
 ## Using it
 
 1. Sign in and import material through **Notes**, **Repositories** or **Conversations**. Review the preview before saving.
-2. In **Library**, select the collections to include and choose **Save Library snapshot**.
+2. In **Library**, select the collections to include and choose **Save snapshot and open export**.
 3. Download the Study Library and upload it to a ChatGPT Project. For a ZIP, extract it and upload all included Markdown files. The authoring instructions are included.
 4. Ask ChatGPT for a course. It returns the outline and first module plan together.
 5. Import the returned file through **Inbox**. Study Tool checks both parts and opens the first unfinished lesson.

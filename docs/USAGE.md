@@ -36,15 +36,13 @@ To import a GitHub profile, enter its URL under **Import from a GitHub profile**
 
 For a single repository, create or select a collection, then preview a ZIP or enter a public GitHub repository URL. You can choose a branch, tag or commit; leaving it blank uses the default branch. URL previews resolve a fixed commit before downloading, then use the same file review and import checks as ZIPs. GitHub's archive wrapper is removed; local ZIP paths stay as stored. Private repositories require a local ZIP. No GitHub token is required, and public request limits can require waiting or using ZIP instead.
 
-Files flagged for possible credential values stay selected and show a warning. Deselect anything you do not want to import. Private keys and known token patterns remain blocked.
-
 Repository imports include reStructuredText documentation, `.conf`, `.cfg` and `.ini` configuration, Windows scripts, and the `mvnw` and `gradlew` build scripts. These are imported as text.
 
 New repository imports record skipped and deselected paths. ZIP imports leave the original commit unknown. Library snapshots record the import in which each revision was first saved, including its available origin and exclusions. New snapshots also show the GitHub commit of the accepted batch. Unchanged files keep the origin of their saved text. A collection may span imports; it is not a verified current repository checkout. Older imports without this metadata remain unknown.
 
 Reuse the same repository when reimporting. Review the file list and text, deselect anything unwanted, then accept the selected files. Confirm renames by selecting the existing saved file; equal text alone does not establish identity. Missing files remain saved.
 
-Java, TypeScript, JavaScript, Python, C#, PHP, Swift, Vue, SQL, YAML, JSON, Markdown, and other common text formats are supported. Environment files, keys, Git internals, dependencies, and common generated outputs are excluded. Local pattern checks block apparent private keys and known tokens and flag credential-like values for review. These checks are not exhaustive, can flag examples, and do not replace inspecting or sanitizing the files yourself.
+Java, TypeScript, JavaScript, Python, C#, PHP, Swift, Vue, SQL, YAML, JSON, Markdown, and other common text formats are supported. Environment files, keys, Git internals, dependencies, and common generated outputs are excluded. Local pattern checks block apparent private keys and known tokens and flag credential-like values for review. Flagged files stay selected until you deselect them. These checks are not exhaustive, can flag examples, and do not replace inspecting or sanitizing the files yourself.
 
 The same ZIP/text size limits listed above apply. Saved files open in the source reader with the repository name, path, revision, and line context. Code is never executed or sent automatically to an AI service. Imports do not create curriculum topics, infer concept-to-code links, or award mastery. Folder selection is not implemented.
 
@@ -114,7 +112,7 @@ New snapshots include matching summaries in their navigation maps. The snapshot 
 
 Saved courses include an optional outline-review request for ChatGPT. Add your original learning request when needed so the review checks your intended scope. Import a revised outline through Inbox; existing lessons and progress stay with the original course.
 
-Ask ChatGPT for a course using your uploaded Library, then import the returned file in **Inbox**. The app checks the snapshot, module prerequisites, item references and first plan before saving both parts together. It opens the first unfinished lesson of that module. Reimporting the same file keeps the saved lesson IDs and progress. Outline-only files remain supported.
+Ask ChatGPT for a course using your uploaded Library, then import the returned file in **Inbox**. Outline-only files remain supported.
 
 Courses show the outline, independent proofs, source accounting, exclusions and open questions. Unassigned sources are reported rather than treated as covered. These checks validate structure and references; they do not verify explanations, lesson quality or mastery.
 

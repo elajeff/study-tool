@@ -28,24 +28,18 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const offset = (page - 1) * 20;
   const recentCourses = supabase.from("courses").select("id,display_name,title:raw_block->>title")
     .order("created_at", { ascending: false }).order("id").range(offset, offset + 20);
-  const requestedCourse = query.id ? loadCourse(supabase, query.id).catch(error => {
-    if (!(error instanceof UnreadableCourseError)) throw error;
-    return error;
-  }) : null;
-  const [{ data: recent, error }, initial] = await Promise.all([recentCourses, requestedCourse]);
-  if (error) throw new Error("Could not load courses.");
-  let result: Awaited<ReturnType<typeof loadCourse>> = null;
   let courseError = "";
-  try {
-    if (initial instanceof UnreadableCourseError) throw initial;
-    result = initial;
-    if (!result && !requested.id && recent.length && query.id !== recent[0].id) {
-      query.id = recent[0].id;
-      result = await loadCourse(supabase, recent[0].id);
-    }
-  } catch (error) {
+  const readCourse = (id: string) => loadCourse(supabase, id).catch(error => {
     if (!(error instanceof UnreadableCourseError)) throw error;
     courseError = error.message;
+    return null;
+  });
+  const [{ data: recent, error }, requestedCourse] = await Promise.all([recentCourses, query.id ? readCourse(query.id) : null]);
+  if (error) throw new Error("Could not load courses.");
+  let result = requestedCourse;
+  if (!result && !courseError && !requested.id && recent.length && query.id !== recent[0].id) {
+    query.id = recent[0].id;
+    result = await readCourse(recent[0].id);
   }
   if (requested.id && !result && !courseError) notFound();
   const allSteps = query.id && result ? await loadCourseSteps(supabase, query.id) : [];

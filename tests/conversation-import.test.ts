@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseConversationExport } from "../src/lib/conversation-import.ts";
+import { redactConversationText } from "../src/lib/import-privacy.ts";
 
 test("ChatGPT voice messages keep their transcript", () => {
   const chat = { id: "voice", title: "Voice", current_node: "said", mapping: { said: { parent: null, message: { author: { role: "user" },
@@ -48,6 +49,13 @@ test("credential redaction preserves example values, original input and long cod
   assert.ok(!chat.text.includes(secret)); assert.ok(chat.text.includes('password="synthetic-only"'));
   assert.ok(chat.text.includes(long)); assert.equal(chat.redactions, 1);
   assert.equal(JSON.stringify(input), original);
+});
+
+test("a PGP private key is removed from a conversation, a public key stays", () => {
+  const key = (kind: string) => `-----BEGIN PGP ${kind} KEY BLOCK-----\n\nabc\n-----END PGP ${kind} KEY BLOCK-----`;
+  const { text, redactions } = redactConversationText(`Before\n${key("PRIVATE")}\nAfter\n${key("PUBLIC")}`);
+  assert.equal(text, `Before\n[secret removed]\nAfter\n${key("PUBLIC")}`);
+  assert.equal(redactions, 1);
 });
 
 test("Claude mixed blocks exclude tools and thinking without falling back to duplicate legacy text", () => {

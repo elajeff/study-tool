@@ -22,6 +22,13 @@ test("roadmap is based on imported notes, not fixed global lessons", () => {
   assert.ok(spring.recommendations.length === 1);
 });
 
+test("a topic summary skips the note's frontmatter", () => {
+  const summaryOf = (body: string) => buildCurriculum([{ path: "A.md", title: "A", body }]).lessons[0].summary;
+  assert.equal(summaryOf("---\ntags: [java]\n---\n# Arrays\nA list of values.\n"), "A list of values.");
+  assert.equal(summaryOf("---\r\ntags: [java]\r\n---\r\n\r\nA list of values."), "A list of values.");
+  assert.equal(summaryOf("---\n---\nFirst\n\n---\nSecond"), "First");
+});
+
 test("ordinary note names and folders work across different subjects", () => {
   const notes = ["Biology/Testing.md", "Projects/Journal.md", "README.md", "Research/Home.md"]
     .map(path => ({ path, title: path, body: "A note" }));

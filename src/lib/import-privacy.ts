@@ -1,4 +1,7 @@
-const keyHeader = /-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----/;
+// The words before PRIVATE KEY name the key type. PGP keys end in BLOCK.
+const keyLabel = "(?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----";
+const keyHeader = new RegExp(`-----BEGIN ${keyLabel}`);
+const keyBlock = new RegExp(`-----BEGIN ${keyLabel}[\\s\\S]*?(?:-----END ${keyLabel}|$)`, "g");
 const token = /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|glpat-[A-Za-z0-9_-]{20,}|(?:xox[abprs]|xapp)-[A-Za-z0-9-]{10,}|[rs]k_live_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{36,}|sbp_(?:v0_)?[a-f0-9]{40}|sb_secret_[A-Za-z0-9_-]{20,})\b|\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/;
 const connection = /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis):\/\/[^/\s:@]+:[^@\s]+@/i;
 const assignment = /\b(?:password|passwd|api[_-]?key|access[_-]?token|client[_-]?secret|secret(?:[_-]?key)?|private[_-]?key|aws_secret_access_key|token)\b["']?\s*[=:]\s*(?:["']([^"'\r\n]+)["']|([A-Za-z0-9_+/.=-]+))/gi;
@@ -20,7 +23,7 @@ export function inspectImportText(body: string): { blocked: string | null; revie
 export function redactConversationText(body: string): { text: string; redactions: number } {
   let redactions = 0;
   const removed = () => { redactions++; return "[secret removed]"; };
-  let text = body.replace(/-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----|$)/g, removed);
+  let text = body.replace(keyBlock, removed);
   text = text.replace(new RegExp(token.source, "g"), removed);
   return { text, redactions };
 }

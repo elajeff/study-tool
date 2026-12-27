@@ -18,7 +18,7 @@ test("repository ZIPs retain relative paths and text while excluding secrets, ge
 });
 
 test("credential checks block private keys and known tokens and flag uncertain assignments for explicit review", () => {
-  for (const body of ["-----BEGIN PRIVATE KEY-----", ["ghp_", "a".repeat(36)].join("")]) assert.ok(inspectRepositoryText(body).blocked);
+  for (const body of ["-----BEGIN PRIVATE KEY-----", "-----BEGIN PGP PRIVATE KEY BLOCK-----", ["ghp_", "a".repeat(36)].join("")]) assert.ok(inspectRepositoryText(body).blocked);
   for (const body of ['password: "abc"', "password: example-value", '{"apiKey":"example-value"}', 'const secret = "placeholder-value";', 'url: "postgres://example:example@localhost/db"']) {
     const result = inspectRepositoryText(body);
     assert.equal(result.blocked, null); assert.ok(result.review);

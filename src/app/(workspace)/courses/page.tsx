@@ -61,7 +61,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
       <ManageCourse key={query.id} courseId={query.id} name={recent.find(row => row.id === query.id)?.display_name ?? ""} />
     </section>}
     {result && query.id && <section className="panel next-panel">
-      <h2 className="course-name">{result.name}</h2>
+      <h2>{result.name}</h2>
       {resume && <p>Continue at {resume.step ? `${resume.step.id} · ${resume.module.title}` : resume.module.title}</p>}
       <div className="import-actions">
         {resume && <Link className="button button-dark" href={resume.step
@@ -116,7 +116,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
     </section>}
     <section className="panel" id="saved-courses"><h2>Saved courses</h2>
       {recent.length ? <ul>{recent.slice(0, 20).map(row => <li key={row.id}>
-        <Link className="course-name" href={`/courses?id=${row.id}`} aria-current={row.id === query.id ? "true" : undefined}>{row.display_name ?? (row.title || "Untitled course")}</Link>
+        <Link href={`/courses?id=${row.id}`} aria-current={row.id === query.id ? "true" : undefined}>{row.display_name ?? (row.title || "Untitled course")}</Link>
         {row.id === query.id && " · Current"}
       </li>)}</ul>
         : <p>{page === 1 ? "No courses saved yet." : "No more courses."}</p>}

@@ -25,7 +25,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const switcher = (activeCourseId: string | undefined) => <details className="course-options">
     <summary>Switch course</summary>
     <ul>{courses.data.map(course => <li key={course.id}>
-      <Link className="text-link course-name" href={{ pathname: "/dashboard", query: { course: course.id } }}
+      <Link className="text-link" href={{ pathname: "/dashboard", query: { course: course.id } }}
         aria-current={course.id === activeCourseId ? "true" : undefined}>{course.display_name ?? (course.title || "Untitled course")}</Link>
       {course.id === activeCourseId && " · Current"}
     </li>)}</ul>
@@ -61,7 +61,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return <>
     <div className="page-heading"><h1>Dashboard</h1><p>Your courses and study progress.</p></div>
     <RememberCourse userId={user.id} courseId={courseId} />
-    <section className="panel next-panel"><h2 className="course-name">{saved.name}</h2><p>{saved.course.goal}</p>
+    <section className="panel next-panel"><h2>{saved.name}</h2><p>{saved.course.goal}</p>
       <progress className="course-progress" aria-label="Course modules completed" value={overview.completedModules} max={saved.course.modules.length} />
       <p>{overview.completedModules} of {saved.course.modules.length} modules finished · {overview.completedLessons} of {overview.plannedLessons} planned lessons done</p>
       <div className="import-actions"><Link className="button button-dark" href={nextHref}>

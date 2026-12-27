@@ -134,7 +134,7 @@ export function buildCurriculum(notes: SourceNote[], aliases: SourceAlias[] = []
     return earliest;
   }
   for (const lesson of lessons) if (!visitOrder.has(lesson.id)) visit(lesson);
-  return { tracks: [...tracks.values()], lessons: sorted, issues };
+  return { tracks: [...tracks.values()], lessons: sorted, issues: [...new Set(issues)] };
 }
 
 export function getLesson(lessons: Lesson[], id: string) {

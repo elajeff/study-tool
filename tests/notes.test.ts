@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readMarkdownFiles } from "../src/lib/obsidian.ts";
-import { cleanNotePath, noteRelationships, noteLinkResolver, titleFromPath, type SourceAlias } from "../src/lib/notes.ts";
+import { cleanNotePath, noteRelationships, noteLinkResolver, shouldImportNote, titleFromPath, vaultRoot, type SourceAlias } from "../src/lib/notes.ts";
 
 test("note imports reject unsafe paths and non-Markdown files", () => {
   assert.equal(cleanNotePath("../notes.md"), null);
@@ -24,8 +24,7 @@ test("wikilinks resolve a note by its path", () => {
   assert.equal(result.state === "resolved" && result.note.path, "Concepts/Java.md");
 });
 
-test("the ChatBridge archive is excluded while ordinary folders are accepted", async () => {
-  const { shouldImportNote } = await import("../src/lib/notes.ts");
+test("the ChatBridge archive is excluded while ordinary folders are accepted", () => {
   assert.equal(shouldImportNote("AI Chats/conversation.md"), false);
   assert.equal(shouldImportNote("Vault/AI Chats/conversation.md"), false);
   assert.equal(shouldImportNote("Progress/Dashboard.md"), true);
@@ -33,8 +32,7 @@ test("the ChatBridge archive is excluded while ordinary folders are accepted", a
   assert.equal(shouldImportNote("Lessons/Java/06 Methods.md"), true);
 });
 
-test("multiple marked vaults must be imported separately", async () => {
-  const { vaultRoot } = await import("../src/lib/notes.ts");
+test("multiple marked vaults must be imported separately", () => {
   assert.throws(() => vaultRoot(["First/.obsidian", "Second/.obsidian"]), /multiple Obsidian vaults/);
 });
 

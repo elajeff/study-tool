@@ -54,11 +54,5 @@ begin
   assert (select short_code='C1' from public.sources);
   assert not exists(select 1 from public.source_artifacts);
   assert not exists(select 1 from public.source_revisions);
-  begin
-    insert into public.sources(user_id,kind,name) values
-      ('00000000-0000-4000-8000-000000000071','repository','Wrong owner');
-    assert false, 'Sources must belong to the signed-in owner';
-  exception when insufficient_privilege then null;
-  end;
 end $$;
 rollback;

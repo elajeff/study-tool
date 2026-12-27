@@ -103,4 +103,3 @@ begin
   end;
 end $$;
 rollback;
-\echo 'PASS: repository previews, revisions, rename identity, atomic failure, source-only data, and isolation'

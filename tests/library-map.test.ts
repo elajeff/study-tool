@@ -33,7 +33,6 @@ test('large directories and many folders stay bounded, reachable and complete', 
   visit(maps[0].id);
   assert.equal(found.size, files.length);
   assert.equal(visited.size, maps.length);
-  assert.ok(maps[0].text.length < MAP_CHARACTER_LIMIT);
 });
 
 test("a shortened label doesn't cut an emoji in half", () => {

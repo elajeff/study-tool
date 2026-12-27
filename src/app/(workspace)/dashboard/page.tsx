@@ -17,7 +17,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const pace = parseStudyPace(jar.get(`study-pace-${user.id}`)?.value);
   const minutesPerLesson = pace?.minutesPerLesson ?? 30;
   const [courses, profile] = await Promise.all([
-    supabase.from("courses").select("id,display_name,title:raw_block->>title").order("created_at", { ascending: false }).limit(20),
+    supabase.from("courses").select("id,display_name,title:raw_block->>title").order("created_at", { ascending: false }).order("id").limit(20),
     supabase.from("study_profiles").select("hours_per_week").eq("user_id", user.id).maybeSingle(),
   ]);
   if (courses.error || profile.error) throw new Error("Could not load your course dashboard.");
